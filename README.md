@@ -493,6 +493,56 @@ disciplina coloca em prática. Assista antes da etapa indicada.
 - [Aula 04 - Limitação do Transacional](https://www.youtube.com/watch?v=0jdFniqu-pE&list=PLD3-a_5KsN3kBwoeBT78q1ZyARwtwhjwT&index=15) — por que a tabela que cresce sem parar vira problema (antes da etapa 9)  
 - [Curso de SQL Básico](https://www.youtube.com/watch?v=aQd5_vcn18U&list=PLD3-a_5KsN3nuXukrq8kCYtxnZR4FD2nJ) — se o `SELECT`, o `INSERT` e o `UPDATE` ainda não são naturais para você, comece por aqui  
 
+**Por etapa**, dos cursos [PostgreSQL Administração](https://www.youtube.com/playlist?list=PLD3-a_5KsN3keC87CbcW8qSiWlFy7G7bA),
+[PostgreSQL Backup/Restore](https://www.youtube.com/playlist?list=PLD3-a_5KsN3mhIuEYsg6mgViiEUzxlfgb) e
+[PostgreSQL Replicação](https://www.youtube.com/playlist?list=PLD3-a_5KsN3kWXVhnSjF4h8eCRYMObzwL):
+
+> ⚠️ **Assista pelo conceito e siga os comandos do roteiro.** Os cursos de
+> PostgreSQL foram gravados entre 2020 e 2022, em máquinas virtuais e numa versão
+> mais antiga do banco. Três diferenças que você vai notar:
+>
+> * o vídeo fala em *master* e *slave*; aqui, **primário** e **réplica**;
+> * os de restauração falam em `recovery.done`, do tempo do `recovery.conf`. Desde
+>   a versão 12 esse arquivo não existe: usa-se o `recovery.signal`;
+> * os caminhos e o `pg_ctlcluster` são do Ubuntu; aqui tudo roda em containers.
+
+*Etapa 1 — Conhecer o primário*
+- [Administração 07 - Arquivos e diretórios](https://www.youtube.com/watch?v=poWgX1tXcsM&list=PLD3-a_5KsN3keC87CbcW8qSiWlFy7G7bA) (8 min) — onde o dado mora (seção 1.2)  
+- [Administração 18 - Reload](https://www.youtube.com/watch?v=mlnPRZO2Eww&list=PLD3-a_5KsN3keC87CbcW8qSiWlFy7G7bA) (8 min) — mudar configuração sem parar o banco (seção 1.3)  
+- [Administração 20 - Parada Fast](https://www.youtube.com/watch?v=riiSGQLoVpI&list=PLD3-a_5KsN3keC87CbcW8qSiWlFy7G7bA) (3 min) — desligar do jeito limpo  
+- [Administração 21 - Parada Immediate](https://www.youtube.com/watch?v=HNRBtl0ERU0&list=PLD3-a_5KsN3keC87CbcW8qSiWlFy7G7bA) (4 min) — e do jeito que obriga o WAL a trabalhar (seção 1.5)  
+
+*Etapa 2 — Backup lógico*
+- [Backup/Restore 01 - Backup de Databases](https://www.youtube.com/watch?v=aCvAFbOzfLY&list=PLD3-a_5KsN3mhIuEYsg6mgViiEUzxlfgb) (11 min) — o dump  
+- [Backup/Restore 03 - Restauração de Databases](https://www.youtube.com/watch?v=g5kaWHK_bGg&list=PLD3-a_5KsN3mhIuEYsg6mgViiEUzxlfgb) (4 min) — a volta  
+- [Backup/Restore 05 - Restauração com pg_restore](https://www.youtube.com/watch?v=6r1nzXiFN7I&list=PLD3-a_5KsN3mhIuEYsg6mgViiEUzxlfgb) (4 min) — para trazer só uma tabela (seção 2.6)  
+
+*Etapa 3 — Backup físico*
+- [Backup/Restore 08 - Copiando o Cluster](https://www.youtube.com/watch?v=qojUzObTgRc&list=PLD3-a_5KsN3mhIuEYsg6mgViiEUzxlfgb) (9 min) — a cópia do cluster inteiro  
+- [Backup/Restore 11 - Testando um Backup](https://www.youtube.com/watch?v=OWI3H_FAoJg&list=PLD3-a_5KsN3mhIuEYsg6mgViiEUzxlfgb) (3 min) — para a seção 3.4  
+
+*Etapa 4 — PITR*
+- [Backup/Restore 07 - Preparação Backup PITR](https://www.youtube.com/watch?v=hXJ6WFIgvkY&list=PLD3-a_5KsN3mhIuEYsg6mgViiEUzxlfgb) (9 min) — ligando o arquivamento (seção 4.2)  
+- [Backup/Restore 09 - Restaurando o Cluster (parte 1)](https://www.youtube.com/watch?v=O5knybvQKss&list=PLD3-a_5KsN3mhIuEYsg6mgViiEUzxlfgb) (11 min) — a restauração (seção 4.7)  
+- [Backup/Restore 09 - Restaurando o Cluster (parte 2)](https://www.youtube.com/watch?v=nQej5GD2u_0&list=PLD3-a_5KsN3mhIuEYsg6mgViiEUzxlfgb) (11 min) — continuação  
+
+*Etapa 5 — Replicação assíncrona*
+- [Replicação 01 - Preparando Master](https://www.youtube.com/watch?v=JnyguFPPQM0&list=PLD3-a_5KsN3kWXVhnSjF4h8eCRYMObzwL) (3 min) — o primário autoriza (seção 5.1)  
+- [Replicação 02 - Preparando Slave](https://www.youtube.com/watch?v=bj20ET7izEQ&list=PLD3-a_5KsN3kWXVhnSjF4h8eCRYMObzwL) (4 min) — a réplica nasce (seção 5.2)  
+- [Replicação 04 - Streaming Replication](https://www.youtube.com/watch?v=fohlg-LVLas&list=PLD3-a_5KsN3kWXVhnSjF4h8eCRYMObzwL) (3 min) — como o WAL chega lá  
+- [Replicação 07 - Catálogo pg_stat_replication](https://www.youtube.com/watch?v=1jf5DgiL9A8&list=PLD3-a_5KsN3kWXVhnSjF4h8eCRYMObzwL) (4 min) — olhando dos dois lados (seção 5.3)  
+
+*Etapa 6 — Replicação síncrona*
+- [Replicação 06 - Réplica Síncrona](https://www.youtube.com/watch?v=0fg6fyX8BNs&list=PLD3-a_5KsN3kWXVhnSjF4h8eCRYMObzwL) (4 min) — o `COMMIT` que espera  
+
+*Etapa 7 — Failover e switchover*
+- [Replicação 08 - Promote](https://www.youtube.com/watch?v=AZEWcfLz0j8&list=PLD3-a_5KsN3kWXVhnSjF4h8eCRYMObzwL) (4 min) — promovendo a réplica (seção 7.3)  
+- [Replicação 11 - Usando o pg_rewind](https://www.youtube.com/watch?v=d0LBfmaY3Jo&list=PLD3-a_5KsN3kWXVhnSjF4h8eCRYMObzwL) (10 min) — reconstruindo o antigo primário (seção 7.6)  
+- [Replicação 12 - Fazendo o Failback](https://www.youtube.com/watch?v=O0IeswOF5Jg&list=PLD3-a_5KsN3kWXVhnSjF4h8eCRYMObzwL) (5 min) — devolvendo o posto (seção 7.7)  
+- [Replicação 22 - Simulando Failover](https://www.youtube.com/watch?v=bSazDsEtwS4&list=PLD3-a_5KsN3kWXVhnSjF4h8eCRYMObzwL) (4 min) — com o repmgr, uma das ferramentas que automatizam isso (seção 7.9)  
+
+Ainda não há vídeos para as etapas 8 (replicação lógica) e 9 (particionamento).
+
 Deixe seu like e comentário nos vídeos do YouTube, isso ajuda e incentiva nosso trabalho.
 
 ---
