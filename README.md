@@ -587,7 +587,7 @@ mantém o repositório (precisam de Python 3 na máquina; o aluno não precisa):
 
 ```bash
 python3 tests/conferir_docs.py                      # links, âncoras e comandos make (sem Docker)
-make limpar && python3 tests/seguir_trilha.py       # executa a trilha inteira, como um aluno (~5 min)
+make limpar SIM=1 && python3 tests/seguir_trilha.py       # executa a trilha inteira, como um aluno (~5 min)
 ```
 
 O `seguir_trilha.py` roda cada bloco marcado com `<!-- rodar: ... -->` nos

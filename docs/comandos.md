@@ -24,7 +24,7 @@ Nos comandos abaixo, `n=` escolhe o nó: `primario` (o padrão), `replica1`,
 | `make subir` | `docker compose up -d` e espera o `primario` e o `logico` |
 | `make status` | `bash scripts/status.sh`: o retrato do cluster (consulta cada nó com `pg_is_in_recovery()`, `pg_stat_wal_receiver`...) e, abaixo dele, o resumo de cada etapa da trilha. Só o retrato: `bash scripts/status.sh retrato` |
 | `make derruba` | `docker compose down` |
-| `make limpar` | `docker compose down -v` (o `-v` apaga os volumes: **todos os dados**) |
+| `make limpar` | `bash scripts/limpar.sh`: mostra o que vai apagar, pede `APAGAR` e roda `docker compose down -v` (o `-v` apaga os volumes: **todos os dados**) |
 | `make logs n=replica1` | `docker compose logs -f --tail 50 replica1` |
 | `make consertar` | `docker compose up -d --force-recreate` |
 | `make diagnostico` | `bash scripts/diagnostico.sh` |
