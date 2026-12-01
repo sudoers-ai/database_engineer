@@ -13,4 +13,5 @@ fi
 if ! no_ar "$n"; then
   erro "o PostgreSQL de $n ainda não aceita conexões. Veja: make logs n=$n"; exit 1
 fi
-exec docker exec -it "dbe_$n" psql -P pager=off -U sudoers -d liga_sudoers
+# INPUTRC: desliga o "bracketed paste" (veja infra/inputrc)
+exec docker exec -it -e INPUTRC=/repo/infra/inputrc "dbe_$n" psql -P pager=off -U sudoers -d liga_sudoers

@@ -33,7 +33,7 @@ Nos comandos abaixo, `n=` escolhe o nó: `primario` (o padrão), `replica1`,
 
 | `make` | Comando equivalente |
 |---|---|
-| `make psql n=replica1` | `docker exec -it dbe_replica1 psql -P pager=off -U sudoers -d liga_sudoers` (o `-P pager=off` evita que um resultado longo abra o paginador no meio de um bloco colado) |
+| `make psql n=replica1` | `docker exec -it -e INPUTRC=/repo/infra/inputrc dbe_replica1 psql -P pager=off -U sudoers -d liga_sudoers` (o `-P pager=off` evita que um resultado longo abra o paginador no meio de um bloco colado, e o `INPUTRC` evita que um comando como `\x` ou `\gset` engula o resto do bloco) |
 | `make bash n=primario` | `docker exec -it -u postgres dbe_primario bash` |
 | `make bash-desligado n=primario` | `docker compose run --rm --no-deps -e MODO_DESLIGADO=1 primario bash` |
 | `make sql n=primario f=arquivo.sql` | `docker exec -i dbe_primario psql -v ON_ERROR_STOP=1 -U sudoers -d liga_sudoers -f /repo/arquivo.sql` |
