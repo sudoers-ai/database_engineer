@@ -365,6 +365,8 @@ de backup: a cópia dos arquivos. É a próxima etapa.
 
 ## ✔️ Confira
 
+Feche a etapa perguntando ao cluster se ficou tudo no lugar.
+
 🖥️ **No seu terminal:**
 
 <!-- rodar: shell -->
@@ -382,8 +384,27 @@ Conferindo a etapa 2 - Backup lógico
   ✅ itens_pedidos restaurada com chave primária, trigger e 2 chaves estrangeiras
   ✅ banco de cópia removido
 
-✅ Etapa 2 conferida.
+✅ Etapa 2 conferida. Roteiro seguinte: etapas/03_backup_fisico/README.md
 ```
+
+O que cada linha quer dizer:
+
+* as quatro primeiras — os três **dumps** (texto, custom e diretório) e o
+  `globais.sql` estão no storage de backup (seções 2.1 e 2.3);
+* **`itens_pedidos` restaurada** — a tabela apagada no incidente voltou
+  **inteira**: com a chave primária, o trigger e as chaves estrangeiras
+  (seção 2.6). Se ela voltar "incompleta", faltou o `pg_restore -L`;
+* **banco de cópia removido** — o `liga_sudoers_copia` da seção 2.8 foi
+  apagado no fim.
+
+**Saiu algum ❌?** Ele diz, entre parênteses, qual seção deste roteiro
+resolve. Refaça aquele trecho e rode o comando de novo: ele só **lê** o
+cluster, então pode ser repetido à vontade. (Quando há ❌, o `make` ainda
+acrescenta uma última linha, `make: *** [...] Error 1`. Não é um erro novo:
+é só o `make` avisando que a conferência não passou.)
+
+E o `make status` mostra, logo abaixo do retrato do cluster, o resumo desta
+e das outras etapas, com uma linha ➡️ dizendo qual é a próxima.
 
 Saia do psql (`\q`) e do terminal do `primario` (`exit`).
 

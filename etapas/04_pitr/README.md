@@ -585,6 +585,8 @@ próxima etapa.
 
 ## ✔️ Confira
 
+Feche a etapa perguntando ao cluster se ficou tudo no lugar.
+
 🖥️ **No seu terminal:**
 
 <!-- rodar: shell -->
@@ -599,10 +601,31 @@ Conferindo a etapa 4 - PITR
   ✅ backup base com arquivamento em /backup/base/pitr
   ✅ restauracao recuperado até um ponto anterior ao deploy (timeline 2)
   ✅ preços da produção iguais aos do restauracao (soma 504547.61)
-  ✅ as vendas de depois do bug continuam na produção (1000 a mais que no restauracao)
+  ✅ as vendas de depois do bug continuam na produção (1072 a mais que no restauracao)
 
-✅ Etapa 4 conferida.
+✅ Etapa 4 conferida. Roteiro seguinte: etapas/05_replicacao_assincrona/README.md
 ```
+
+O que cada linha quer dizer:
+
+* **arquivamento ligado e sem falhas** — o `primario` está copiando cada
+  segmento de WAL para o storage (seção 4.2). O número de segmentos varia;
+* **backup base** — o backup de onde o PITR parte (seção 4.3);
+* **`restauracao` recuperado até um ponto anterior ao deploy** — ele voltou
+  no tempo e abriu uma linha do tempo nova, a timeline 2 (seções 4.7 e 4.8);
+* **preços iguais** — a produção foi consertada com os preços recuperados
+  (seção 4.9);
+* **vendas de depois do bug** — você consertou os preços **sem** jogar fora
+  os pedidos feitos depois do desastre.
+
+**Saiu algum ❌?** Ele diz, entre parênteses, qual seção deste roteiro
+resolve. Refaça aquele trecho e rode o comando de novo: ele só **lê** o
+cluster, então pode ser repetido à vontade. (Quando há ❌, o `make` ainda
+acrescenta uma última linha, `make: *** [...] Error 1`. Não é um erro novo:
+é só o `make` avisando que a conferência não passou.)
+
+E o `make status` mostra, logo abaixo do retrato do cluster, o resumo desta
+e das outras etapas, com uma linha ➡️ dizendo qual é a próxima.
 
 ---
 

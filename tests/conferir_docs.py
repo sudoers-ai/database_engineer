@@ -10,7 +10,7 @@ O que e conferido:
   1. todo link relativo e toda imagem citada nos .md existe no repositorio
      (e toda ancora #secao aponta para um titulo que existe);
   2. todo `make <alvo>` citado nos .md existe no Makefile;
-  3. todo `make conferir e=N` citado tem um caso no scripts/conferir.sh;
+  3. todo `make conferir e=N` citado tem a sua etapa no scripts/etapas.sh;
   4. toda etapa da trilha (etapas/NN_*) esta no tests/seguir_trilha.py.
 """
 import os
@@ -69,7 +69,7 @@ def conferir_links():
 
 def conferir_make():
     alvos = set(re.findall(r"^([a-zA-Z0-9_-]+):", ler("Makefile"), re.M))
-    casos = set(re.findall(r"^(\d+)\)", ler("scripts/conferir.sh"), re.M))
+    casos = set(re.findall(r"^etapa_(\d+)\(\)", ler("scripts/etapas.sh"), re.M))
     n = 0
     for md in arquivos_md():
         for alvo in re.findall(r"\bmake ([a-z][a-z0-9_-]*)", ler(md)):
@@ -80,7 +80,7 @@ def conferir_make():
                 erros.append("%s: `make %s` não existe no Makefile" % (md, alvo))
         for e in re.findall(r"make conferir e=(\d+)", ler(md)):
             if e not in casos:
-                erros.append("%s: `make conferir e=%s` sem caso no scripts/conferir.sh" % (md, e))
+                erros.append("%s: `make conferir e=%s` sem a etapa_%s no scripts/etapas.sh" % (md, e, e))
     return n
 
 

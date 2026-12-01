@@ -7,6 +7,10 @@
 # que esta escrito em docs/comandos.md. O Makefile so poupa digitacao.
 #
 # Os nos do cluster:  primario  replica1  replica2  restauracao  logico
+#
+# Dois atalhos acompanham a trilha inteira:
+#   make status          o retrato do cluster e onde eu parei (resumo das etapas)
+#   make conferir e=N    fiz certo?  (uma etapa, item por item)
 # ==========================================================================
 .DEFAULT_GOAL := ajuda
 SHELL := /bin/bash
@@ -32,6 +36,9 @@ ajuda:  ## mostra esta ajuda
 	@echo ""
 	@echo "  n=<no> escolhe o no: primario (padrao), replica1, replica2, restauracao, logico"
 	@echo ""
+	@echo "  Etapas do make conferir: 0 ambiente, 1 primario, 2 backup logico, 3 backup fisico,"
+	@echo "  4 PITR, 5 replicas, 6 sincrona, 7 failover, 8 logica, 9 particionamento"
+	@echo ""
 
 # ---------------------------------------------------------------- ambiente
 verificar:   ## confere Docker, portas e memoria ANTES de subir
@@ -41,10 +48,12 @@ subir:       ## sobe o cluster e espera o primario ficar pronto
 	$(DC) up -d
 	@bash scripts/esperar.sh primario logico
 	@echo ""
-	@echo "  Tudo no ar. Continue em etapas/01_primario/README.md"
+	@echo "  Tudo no ar."
+	@echo "  Primeira vez? Continue em etapas/01_primario/README.md"
+	@echo "  Voltando?     make status mostra onde voce parou"
 	@echo ""
 
-status:      ## mostra cada no: no ar? primario ou replica? timeline? LSN?
+status:      ## o retrato do cluster (no, papel, timeline, LSN) e onde voce parou na trilha
 	@bash scripts/status.sh
 
 derruba:     ## para os containers (MANTEM os dados)
@@ -97,8 +106,7 @@ carga:       ## simula vendas (make carga t=30 r=100 n=primario; r=0 = sem limit
 	  -f /repo/carga/vendas.sql 2>&1 | grep -E "^progress|^number of transactions actually|^tps|^latency average|^pgbench: error|ERROR"
 
 # ------------------------------------------------------------- conferencia
-conferir:    ## confere se a etapa foi feita (make conferir e=5)
-	@test -n "$(e)" || (echo "uso: make conferir e=5   (o numero da etapa)" && exit 1)
+conferir:    ## fiz certo? confere UMA etapa, item por item (make conferir e=5)
 	@bash scripts/conferir.sh $(e)
 
 gabarito-replicas: ## ATALHO: cria replica1 e replica2 (a etapa 5 pronta)

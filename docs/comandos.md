@@ -22,7 +22,7 @@ Nos comandos abaixo, `n=` escolhe o nó: `primario` (o padrão), `replica1`,
 |---|---|
 | `make verificar` | `bash scripts/verificar.sh` |
 | `make subir` | `docker compose up -d` e espera o `primario` e o `logico` |
-| `make status` | `bash scripts/status.sh` (consulta cada nó com `pg_is_in_recovery()`, `pg_stat_wal_receiver`...) |
+| `make status` | `bash scripts/status.sh`: o retrato do cluster (consulta cada nó com `pg_is_in_recovery()`, `pg_stat_wal_receiver`...) e, abaixo dele, o resumo de cada etapa da trilha. Só o retrato: `bash scripts/status.sh retrato` |
 | `make derruba` | `docker compose down` |
 | `make limpar` | `docker compose down -v` (o `-v` apaga os volumes: **todos os dados**) |
 | `make logs n=replica1` | `docker compose logs -f --tail 50 replica1` |
@@ -80,11 +80,16 @@ recomeçar o `primario`, só recomeçando tudo: `make limpar && make subir`.
 | `make carga t=30` | `docker exec dbe_primario pgbench -n -U sudoers -d liga_sudoers -T 30 -c 4 -R 100 -f /repo/carga/vendas.sql` |
 | `make carga t=10 r=0` | o mesmo, sem limite de vendas por segundo (mede o máximo) |
 | `make carga n=replica1` | a carga num nó específico (depois de um failover, por exemplo) |
-| `make conferir e=5` | `bash scripts/conferir.sh 5` |
+| `make conferir e=5` | `bash scripts/conferir.sh 5` (as etapas vão de 0 a 9; as conferências estão em `scripts/etapas.sh`) |
 | `make gabarito-replicas` | `bash scripts/gabarito_replicas.sh` (faz a etapa 5 sozinho) |
 
 Parâmetros da carga: `t` = segundos, `r` = vendas por segundo (`0` = sem
 limite), `c` = clientes simultâneos, `n` = nó.
+
+> `make status` e `make conferir e=N` só **leem** o cluster: fazem consultas
+> (`docker exec ... psql`) e olham arquivos no storage de backup. Os dois usam
+> as mesmas conferências, então nunca discordam. O passo a passo está no
+> [README](../README.md#-onde-eu-parei-fiz-certo).
 
 ## Comandos do PostgreSQL usados na trilha
 

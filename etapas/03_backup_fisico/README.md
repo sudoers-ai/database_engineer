@@ -308,6 +308,8 @@ segundo... ou até um segundo qualquer. É a próxima etapa.
 
 ## ✔️ Confira
 
+Feche a etapa perguntando ao cluster se ficou tudo no lugar.
+
 🖥️ **No seu terminal:**
 
 <!-- rodar: shell -->
@@ -323,8 +325,31 @@ Conferindo a etapa 3 - Backup físico
   ✅ restauracao no ar, restaurado do backup e aceitando escrita
   ✅ restauracao tem 12 categorias e o primario 13: o backup é de antes da categoria nova
 
-✅ Etapa 3 conferida.
+✅ Etapa 3 conferida. Roteiro seguinte: etapas/04_pitr/README.md
 ```
+
+O que cada linha quer dizer:
+
+* **backup físico** e **backup compactado** — as duas cópias estão no storage
+  de backup (seções 3.2 e 3.5);
+* **`restauracao` no ar** — o backup virou um servidor de verdade, que aceita
+  escrita (seção 3.7);
+* **12 categorias contra 13** — a categoria criada depois do backup existe só
+  no `primario`: o backup físico é a foto do instante em que foi tirado
+  (seção 3.6).
+
+> Depois da etapa 4, as duas últimas linhas viram uma só: *"`restauracao` já
+> foi reaproveitado no PITR da etapa 4"*. É o esperado: a próxima etapa usa o
+> mesmo nó, e a restauração desta aqui deixa de existir.
+
+**Saiu algum ❌?** Ele diz, entre parênteses, qual seção deste roteiro
+resolve. Refaça aquele trecho e rode o comando de novo: ele só **lê** o
+cluster, então pode ser repetido à vontade. (Quando há ❌, o `make` ainda
+acrescenta uma última linha, `make: *** [...] Error 1`. Não é um erro novo:
+é só o `make` avisando que a conferência não passou.)
+
+E o `make status` mostra, logo abaixo do retrato do cluster, o resumo desta
+e das outras etapas, com uma linha ➡️ dizendo qual é a próxima.
 
 ---
 

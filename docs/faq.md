@@ -6,7 +6,8 @@ Antes de qualquer coisa, dois comandos resolvem ou explicam a maioria dos
 problemas:
 
 ```bash
-make status         # quem está no ar, quem é primário, quem é réplica?
+make status         # quem está no ar, quem é primário, quem é réplica? e em que etapa eu parei?
+make conferir e=5   # o que falta na etapa 5? (troque o 5 pela sua etapa)
 make diagnostico    # relatório completo para mandar ao instrutor
 ```
 
@@ -295,6 +296,74 @@ precisam sair da `DEFAULT` antes. Esse é um dos desafios do nível Pleno.
 Como tudo está entre `BEGIN` e `COMMIT`, nada foi alterado. Rode
 `ROLLBACK;` (se o psql ainda estiver dentro da transação), apague a tabela
 nova (`DROP TABLE pedidos_part;`) e recomece da seção 9.4.
+
+---
+
+## Onde eu parei? Fiz certo?
+
+### Voltei depois de uns dias e não lembro onde parei
+
+```bash
+make subir
+make status
+```
+
+Abaixo do retrato do cluster, o `make status` mostra a trilha: etapa por
+etapa, o que já está feito (✅) e o que falta (⬜). A linha com ➡️ diz qual
+roteiro abrir. O passo a passo está no
+[README](../README.md#-onde-eu-parei-fiz-certo).
+
+### O `make conferir` termina com `make: *** [Makefile:110: conferir] Error 1`
+
+Não é um erro novo. Essa linha aparece sempre que a conferência acha um ❌: é
+o `make` avisando que o comando não passou (o mesmo aviso do `Error 137` que
+você viu na etapa 1, quando o servidor caiu). O que importa são as linhas
+com ❌ acima dela: cada uma diz, entre parênteses, qual seção do roteiro
+resolve.
+
+### O `make status` diz que estou "no meio" de uma etapa que eu já terminei
+
+Rode o `make conferir e=N` daquela etapa: ele mostra qual item ficou com ❌.
+Em geral é um passo de arrumação do fim do roteiro que ficou para trás (o
+banco de cópia da etapa 2, a volta ao assíncrono da etapa 6, a desmontagem
+do ensaio da etapa 8).
+
+### No meio da etapa 7, as etapas 5 e 6 perderam o ✅
+
+É o esperado. Na etapa 7 o `primario` cai de propósito e a `replica1` assume:
+enquanto isso, as réplicas não estão lendo do `primario`, que é o que as
+etapas 5 e 6 conferem. No fim da etapa (seção 7.7, o switchover) tudo volta
+ao lugar e os ✅ reaparecem. O `make status` sabe disso: ele continua
+apontando para a etapa 7.
+
+### A etapa 1 diz que "o experimento ficou para trás"
+
+A seção 5.7 apaga a tabela `teste_wal` de propósito, para mostrar que um
+`DROP` também é replicado. Depois dela não existe mais rastro da etapa 1
+para conferir, e é isso que a mensagem diz. Não precisa refazer nada.
+
+### A etapa 3 diz que "a restauração ficou para trás"
+
+Mesmo motivo: a etapa 4 reaproveita o nó `restauracao` para o PITR. O backup
+da etapa 3 continua sendo conferido; a restauração dela, não.
+
+### O `make status` diz "não deu para olhar: nó desligado"
+
+A conferência daquela etapa precisa de um nó que está desligado no retrato
+(a primeira tabela). Ligue com `make ligar n=<nó>` e rode de novo. Se você
+está no meio da etapa 7, o `primario` desligado faz parte do roteiro: siga em
+frente.
+
+### Faltei à aula das réplicas. Preciso fazer a etapa 5 para seguir?
+
+Não. As etapas 6, 7 e 8 usam o que a etapa 5 cria (as duas réplicas e o
+usuário `replicador`), e `make gabarito-replicas` deixa tudo isso pronto em
+segundos: o usuário, as réplicas, a tabela de teste que a etapa 6 usa e a
+remoção da `teste_wal` (o que a seção 5.7 faz). Depois dele, o
+`make status` mostra a etapa 5 como feita e aponta para a 6.
+
+As etapas 2, 3, 4 e 9 dependem só do `primario`. Na 9, sem réplicas, pule a
+seção 9.8: o `make conferir e=9` troca a linha das réplicas por um ⚠️.
 
 ---
 
