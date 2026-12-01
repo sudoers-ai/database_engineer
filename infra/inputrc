@@ -1,0 +1,10 @@
+# Configuracao do readline (a biblioteca que le o teclado no psql). O make psql
+# aponta a variavel INPUTRC para este arquivo.
+#
+# Com o "bracketed paste" ligado (padrao do readline 8.1+), um bloco colado chega
+# ao psql como UMA linha so. Um comando de barra (\gset, \x, \timing) vai ate o fim da
+# linha, entao engole o SQL colado junto, sem dar erro.
+#
+# Desligado, cada linha colada e lida como se tivesse sido digitada.
+$include /etc/inputrc
+set enable-bracketed-paste off
