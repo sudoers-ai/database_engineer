@@ -31,6 +31,10 @@ replicação de duas formas diferentes, conserta, e ensaia a virada de versão.
 | Sequências | replicadas | **não** replicadas |
 | Uso típico | alta disponibilidade | migração de versão, alimentar BI, juntar bancos |
 
+> **Pré-requisito:** o usuário `replicador`, criado na etapa 5 (seção 5.1):
+> a seção 8.2 dá a ele permissão de leitura. Se você não fez a etapa 5,
+> `make gabarito-replicas` cria o usuário (e as duas réplicas).
+
 ---
 
 ## 8.1 O WAL precisa de mais detalhe
@@ -649,6 +653,8 @@ Só os slots das réplicas físicas. Nenhum slot lógico órfão.
 
 ## ✔️ Confira
 
+Feche a etapa perguntando ao cluster se ficou tudo no lugar.
+
 🖥️ **No seu terminal:**
 
 <!-- rodar: shell -->
@@ -660,13 +666,36 @@ make conferir e=8
 Conferindo a etapa 8 - Replicação lógica
 
   ✅ primario com wal_level = logical
-  ✅ logico é PostgreSQL 18 e recebeu os pedidos do primario (155700)
+  ✅ logico é PostgreSQL 18 e recebeu os pedidos do primario (140130)
   ✅ produtos.estoque existe no logico (o DDL foi aplicado nos dois lados)
   ✅ sequências do logico sincronizadas (pedidos_id_seq à frente do maior id)
   ✅ ensaio desmontado: sem assinatura no logico, sem publicação e sem slot lógico no primario
 
-✅ Etapa 8 conferida.
+✅ Etapa 8 conferida. Roteiro seguinte: etapas/09_particionamento/README.md
 ```
+
+O que cada linha quer dizer:
+
+* **`wal_level = logical`** — o WAL do `primario` leva o detalhe que a
+  replicação lógica precisa (seção 8.1);
+* **`logico` é PostgreSQL 18 e recebeu os pedidos** — a carga inicial e o que
+  veio depois chegaram ao servidor novo (seção 8.4). O número de pedidos
+  depende de quanta carga você rodou;
+* **`produtos.estoque` existe no `logico`** — o `ALTER TABLE` foi aplicado
+  nos dois lados, à mão (seção 8.7);
+* **sequências sincronizadas** — o passo que mais se esquece numa migração
+  (seção 8.9);
+* **ensaio desmontado** — não sobrou assinatura, publicação nem slot lógico
+  segurando WAL no `primario`.
+
+**Saiu algum ❌?** Ele diz, entre parênteses, qual seção deste roteiro
+resolve. Refaça aquele trecho e rode o comando de novo: ele só **lê** o
+cluster, então pode ser repetido à vontade. (Quando há ❌, o `make` ainda
+acrescenta uma última linha, `make: *** [...] Error 1`. Não é um erro novo:
+é só o `make` avisando que a conferência não passou.)
+
+E o `make status` mostra, logo abaixo do retrato do cluster, o resumo desta
+e das outras etapas, com uma linha ➡️ dizendo qual é a próxima.
 
 ---
 

@@ -441,6 +441,8 @@ mesmo instante. Sem a pausa, o `SHOW` ainda pode mostrar o valor antigo.)
 
 ## ✔️ Confira
 
+Feche a etapa perguntando ao cluster se ficou tudo no lugar.
+
 🖥️ **No seu terminal:**
 
 <!-- rodar: shell -->
@@ -456,8 +458,29 @@ Conferindo a etapa 6 - Replicação síncrona
   ✅ synchronous_standby_names vazio: o cluster voltou ao assíncrono
   ✅ replica1 e replica2 recebendo o WAL do primario
 
-✅ Etapa 6 conferida.
+✅ Etapa 6 conferida. Roteiro seguinte: etapas/07_failover/README.md
 ```
+
+O que cada linha quer dizer:
+
+* **as linhas de todos os testes** — você passou pelos quatro cenários:
+  `FIRST 1`, nenhuma réplica no ar, `ANY 1` e `remote_apply` (seções 6.1 a
+  6.5);
+* **chegaram às duas réplicas** — inclusive a linha que ficou pendurada
+  esperando uma réplica voltar;
+* **`synchronous_standby_names` vazio** — o cluster voltou ao assíncrono
+  (seção 6.7). Se esta linha vier com ❌, o `primario` ainda espera réplica
+  a cada COMMIT;
+* **réplicas recebendo o WAL** — as duas continuam ligadas ao `primario`.
+
+**Saiu algum ❌?** Ele diz, entre parênteses, qual seção deste roteiro
+resolve. Refaça aquele trecho e rode o comando de novo: ele só **lê** o
+cluster, então pode ser repetido à vontade. (Quando há ❌, o `make` ainda
+acrescenta uma última linha, `make: *** [...] Error 1`. Não é um erro novo:
+é só o `make` avisando que a conferência não passou.)
+
+E o `make status` mostra, logo abaixo do retrato do cluster, o resumo desta
+e das outras etapas, com uma linha ➡️ dizendo qual é a próxima.
 
 ---
 

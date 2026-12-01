@@ -631,6 +631,8 @@ falha, e um dia ela falha.
 
 ## ✔️ Confira
 
+Feche a etapa perguntando ao cluster se ficou tudo no lugar.
+
 🖥️ **No seu terminal:**
 
 <!-- rodar: shell -->
@@ -648,8 +650,31 @@ Conferindo a etapa 7 - Failover e switchover
   ✅ o registro do split-brain não existe em nenhum nó
   ✅ arquivamento de WAL do primario em dia depois das trocas de papel
 
-✅ Etapa 7 conferida.
+✅ Etapa 7 conferida. Roteiro seguinte: etapas/08_replicacao_logica/README.md
 ```
+
+O que cada linha quer dizer:
+
+* **`primario` é o primário, na timeline 3** — ele caiu (a `replica1`
+  assumiu: timeline 2) e depois recebeu o posto de volta (timeline 3). Se
+  você repetiu algum trecho, a sua timeline pode ser maior;
+* **réplicas** e **slots** — o cluster foi reconstruído: as duas réplicas
+  leem do `primario` de novo (seção 7.7);
+* **as 3 fases** — a tabela `teste_failover` tem uma linha gravada antes da
+  queda, uma no novo primário e uma depois do switchover, nos três nós;
+* **sem split-brain** — a linha gravada no "segundo primário" foi descartada
+  pelo `pg_rewind` (seção 7.6);
+* **arquivamento em dia** — o WAL voltou a ser arquivado depois das trocas
+  de papel.
+
+**Saiu algum ❌?** Ele diz, entre parênteses, qual seção deste roteiro
+resolve. Refaça aquele trecho e rode o comando de novo: ele só **lê** o
+cluster, então pode ser repetido à vontade. (Quando há ❌, o `make` ainda
+acrescenta uma última linha, `make: *** [...] Error 1`. Não é um erro novo:
+é só o `make` avisando que a conferência não passou.)
+
+E o `make status` mostra, logo abaixo do retrato do cluster, o resumo desta
+e das outras etapas, com uma linha ➡️ dizendo qual é a próxima.
 
 ---
 

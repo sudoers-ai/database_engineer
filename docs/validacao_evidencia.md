@@ -6,15 +6,16 @@
 consegue mostrar** e que só existe se a etapa deu certo. Este guia diz, para
 cada etapa, qual é esse resultado e como obtê-lo.
 
-Regra geral: a partir da etapa 2, toda etapa tem um **comando de prova**,
-`make conferir e=N`. Ele olha o **estado do cluster** (e não o que você
-digitou), termina com ✅ ou diz exatamente o que falta, e pode ser rodado
-quantas vezes você quiser: ele não altera nada.
+Regra geral: toda etapa tem um **comando de prova**, `make conferir e=N`.
+Ele olha o **estado do cluster** (e não o que você digitou), termina com ✅
+ou diz exatamente o que falta, e pode ser rodado quantas vezes você quiser:
+ele não altera nada. E o `make status` mostra, abaixo do retrato do cluster,
+o resumo de todas as etapas de uma vez, com as mesmas conferências.
 
 | Etapa | Comando de prova | Evidência de sucesso |
 |---|---|---|
-| 0 | `make status` | `primario` e `logico` no ar; os outros três `esperando dados` |
-| 1 | (perguntas do fim do roteiro) | você sabe explicar o WAL e o diagnóstico de RPO/RTO |
+| 0 | `make status` e `make conferir e=0` | `primario` e `logico` no ar; os outros três `esperando dados` |
+| 1 | `make conferir e=1` e as perguntas do fim do roteiro | a linha gravada antes da queda sobreviveu; você sabe explicar o WAL e o diagnóstico de RPO/RTO |
 | 2 | `make conferir e=2` | 3 formatos de dump, `globais.sql`, `itens_pedidos` com PK, trigger e FKs |
 | 3 | `make conferir e=3` | `restauracao` no ar, com 12 categorias contra 13 do `primario` |
 | 4 | `make conferir e=4` | arquivamento sem falhas, `restauracao` na timeline 2, preços iguais |
@@ -36,10 +37,27 @@ O `primario` e o `logico` com `no ar`; `replica1`, `replica2` e
 `restauracao` com `esperando dados`. "Esperando dados" **não é erro**: esses
 nós nascem vazios de propósito.
 
+```bash
+make conferir e=0
+```
+
+Termina com `✅ Etapa 0 conferida`: os cinco containers ligados, o `primario`
+com a loja carregada, o `logico` respondendo e o storage de backup montado.
+
 ## 1) Conhecer o primário
 
-Não há comando de prova: a etapa não muda nada de importante no banco. A
-evidência é você responder sem consultar:
+```bash
+make conferir e=1
+```
+
+A etapa é quase toda de observação, mas deixa três rastros, e é isso que o
+comando confere: a tabela `teste_wal` (o experimento do LSN), a linha gravada
+um instante antes do `docker kill` (que sobreviveu) e os pedidos do
+`make carga`. Depois da etapa 5 a conferência muda: a seção 5.7 apaga a
+`teste_wal` de propósito, e o comando passa a dizer que o experimento ficou
+para trás.
+
+O resto da evidência é você responder sem consultar:
 
 * onde fica o arquivo da tabela `pedidos`, e o que é o `pg_wal/`;
 * por que o `archive_mode` exige reiniciar e o `checkpoint_timeout` não;

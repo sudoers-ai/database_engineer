@@ -22,6 +22,10 @@ problemas, cada vez maiores:
 gravando em `pedidos`, e o PostgreSQL manda cada linha para a partição
 certa. Nesta etapa você particiona `pedidos` por **mês**, com a loja aberta.
 
+> **Pré-requisito:** só o `primario` no ar. A seção 9.8 olha a `replica1`:
+> se você não tem as réplicas da etapa 5, pule essa seção (ou crie as duas
+> antes, com `make gabarito-replicas`).
+
 ---
 
 ## 9.1 O diagnóstico
@@ -643,6 +647,8 @@ DROP TABLE itens_hash;
 
 ## ✔️ Confira
 
+Feche a etapa perguntando ao cluster se ficou tudo no lugar.
+
 🖥️ **No seu terminal:**
 
 <!-- rodar: shell -->
@@ -660,8 +666,32 @@ Conferindo a etapa 9 - Particionamento
   ✅ pedidos_legado removida
   ✅ replica1 e replica2 também enxergam pedidos particionada
 
-✅ Etapa 9 conferida.
+✅ Etapa 9 conferida. Roteiro seguinte: desafios/desafios.md
 ```
+
+O que cada linha quer dizer:
+
+* **`pedidos` particionada** — a tabela agora é dividida por mês de
+  `dt_venda` (seções 9.4 e 9.5). O número de partições depende do mês em que
+  você está fazendo a trilha;
+* **chave primária e índice** — a chave ganhou o `dt_venda` e o índice em
+  `id_pessoa` foi recriado (seções 9.3, 9.6 e 9.9);
+* **partição DEFAULT vazia** — nenhum pedido caiu fora das faixas;
+* **a partição mais antiga foi arquivada e removida** — o `DROP` no lugar do
+  `DELETE` (seção 9.7);
+* **`pedidos_legado` removida** — a tabela antiga saiu (seção 9.9);
+* **as réplicas enxergam** — a replicação física levou tudo junto (seção
+  9.8). Se você não fez a etapa 5, esta linha vem como ⚠️: é um lembrete, e
+  não um erro.
+
+**Saiu algum ❌?** Ele diz, entre parênteses, qual seção deste roteiro
+resolve. Refaça aquele trecho e rode o comando de novo: ele só **lê** o
+cluster, então pode ser repetido à vontade. (Quando há ❌, o `make` ainda
+acrescenta uma última linha, `make: *** [...] Error 1`. Não é um erro novo:
+é só o `make` avisando que a conferência não passou.)
+
+E o `make status` mostra, logo abaixo do retrato do cluster, o resumo desta
+e das outras etapas, com uma linha ➡️ dizendo qual é a próxima.
 
 Parabéns: a Liga Sudoers tem backup lógico e físico, PITR, duas réplicas, um
 plano de failover testado, um ensaio de migração de versão e uma tabela de

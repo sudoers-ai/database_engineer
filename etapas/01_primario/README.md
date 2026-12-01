@@ -479,7 +479,49 @@ Três "para sempre". É esse o quadro que você vai mudar até a etapa 9.
 
 ## ✔️ Confira
 
-Nesta etapa você só olhou. A prova é saber responder:
+Toda etapa da trilha termina com o mesmo comando: `make conferir e=N`, em que
+`N` é o número da etapa. Ele olha o cluster e diz o que já está certo.
+
+🖥️ **No seu terminal:**
+
+<!-- rodar: shell -->
+```bash
+make conferir e=1
+```
+
+```
+Conferindo a etapa 1 - Conhecer o primário
+
+  ✅ tabela teste_wal criada, com 3 linhas: você viu o LSN andar (seção 1.4)
+  ✅ a linha gravada um instante antes da queda está no banco: o WAL refez (seção 1.5)
+  ✅ a loja vendeu: 2000 pedidos além dos 100 mil do histórico (seção 1.6)
+
+  O resto desta etapa é observação: a prova é saber responder às perguntas da lista
+  "✔️ Confira", no fim do roteiro, e preencher o diagnóstico da seção 1.7.
+
+✅ Etapa 1 conferida. Roteiro seguinte: etapas/02_backup_logico/README.md
+```
+
+Esta etapa foi quase toda de observação, mas deixou três rastros, e é isso
+que o comando confere:
+
+* **tabela `teste_wal`** — o experimento em que você viu o LSN andar (seção
+  1.4);
+* **a linha gravada um instante antes da queda** — ela sobreviveu ao
+  `docker kill`: o WAL refez (seção 1.5);
+* **a loja vendeu** — os pedidos do `make carga` entraram (seção 1.6). O
+  número varia de uma máquina para outra.
+
+**Saiu algum ❌?** Ele diz, entre parênteses, qual seção deste roteiro
+resolve. Refaça aquele trecho e rode o comando de novo: ele só **lê** o
+cluster, então pode ser repetido à vontade. (Quando há ❌, o `make` ainda
+acrescenta uma última linha, `make: *** [...] Error 1`. Não é um erro novo:
+é só o `make` avisando que a conferência não passou.)
+
+E o `make status` mostra, logo abaixo do retrato do cluster, o resumo desta
+e das outras etapas, com uma linha ➡️ dizendo qual é a próxima.
+
+O resto só você pode conferir. A prova é saber responder:
 
 * [ ] O que é o `PGDATA` e o que tem em `base/` e em `pg_wal/`?
 * [ ] Qual a diferença entre uma configuração `postmaster` e uma `sighup`?

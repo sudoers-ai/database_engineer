@@ -20,7 +20,7 @@ linha "arquivo .env"
 linha "containers"
 docker ps -a --filter "name=dbe_" --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'
 
-linha "status do cluster"
+linha "status do cluster e da trilha (make status)"
 bash scripts/status.sh 2>&1 | sed $'s/\x1b\\[[0-9;]*m//g'
 
 for n in "${NOS[@]}"; do

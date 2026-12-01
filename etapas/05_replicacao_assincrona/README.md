@@ -569,6 +569,8 @@ nas etapas 2 a 4. Um cluster de verdade tem **as duas coisas**.
 
 ## ✔️ Confira
 
+Feche a etapa perguntando ao cluster se ficou tudo no lugar.
+
 🖥️ **No seu terminal:**
 
 <!-- rodar: shell -->
@@ -585,9 +587,31 @@ Conferindo a etapa 5 - Replicação assíncrona
   ✅ replica2 é réplica e está recebendo o WAL do primario (streaming)
   ✅ slots replica1 e replica2 ativos no primario
   ✅ teste_replicacao igual nos três nós (2 linhas)
+  ✅ a tabela teste_wal foi apagada, e o DROP chegou às réplicas: réplica não é backup (seção 5.7)
 
-✅ Etapa 5 conferida.
+✅ Etapa 5 conferida. Roteiro seguinte: etapas/06_replicacao_sincrona/README.md
 ```
+
+O que cada linha quer dizer:
+
+* **usuário replicador** e **pg_hba.conf** — o `primario` autorizou a
+  replicação (seção 5.1);
+* **`replica1`** e **`replica2`** — as duas são réplicas e estão recebendo o
+  WAL do `primario` neste instante (seções 5.2 e 5.4);
+* **slots ativos** — cada réplica tem o seu *replication slot* (seção 5.6);
+* **`teste_replicacao` igual nos três nós** — o que você gravou no `primario`
+  está nas duas réplicas (seção 5.3). O número de linhas cresce na etapa 6;
+* **a tabela `teste_wal` foi apagada** — o `DROP` da seção 5.7 chegou às
+  réplicas na mesma hora: réplica **não é** backup.
+
+**Saiu algum ❌?** Ele diz, entre parênteses, qual seção deste roteiro
+resolve. Refaça aquele trecho e rode o comando de novo: ele só **lê** o
+cluster, então pode ser repetido à vontade. (Quando há ❌, o `make` ainda
+acrescenta uma última linha, `make: *** [...] Error 1`. Não é um erro novo:
+é só o `make` avisando que a conferência não passou.)
+
+E o `make status` mostra, logo abaixo do retrato do cluster, o resumo desta
+e das outras etapas, com uma linha ➡️ dizendo qual é a próxima.
 
 ---
 

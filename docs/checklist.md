@@ -6,6 +6,10 @@ Use este checklist para não se perder entre as etapas. Marque cada item
 **somente depois de ver a evidência** correspondente. O detalhe de cada
 evidência está em [validacao_evidencia.md](./validacao_evidencia.md).
 
+Dois comandos ajudam a preencher esta lista: `make status` mostra, abaixo do
+retrato do cluster, o que já está feito em cada etapa e qual é a próxima; e
+`make conferir e=N` confere a etapa `N`, item por item.
+
 ### 0) Preparação do ambiente
 
 * [ ] Segui o guia do meu sistema: [Windows](./windows.md), [Mac](./mac.md) ou [Linux](./linux.md)
@@ -15,6 +19,7 @@ evidência está em [validacao_evidencia.md](./validacao_evidencia.md).
 * [ ] `make verificar` terminou com **Tudo certo**
 * [ ] `make subir` terminou com **Tudo no ar**
 * [ ] `make status` mostra o `primario` e o `logico` no ar e os outros três **esperando dados**
+* [ ] `make conferir e=0` ✅
 
 ### 1) Conhecer o primário
 
@@ -24,6 +29,7 @@ evidência está em [validacao_evidencia.md](./validacao_evidencia.md).
 * [ ] Vi o LSN andar depois de um `INSERT` e li o WAL com o `pg_waldump`
 * [ ] Derrubei o primário com `docker kill` e a linha gravada antes da queda sobreviveu
 * [ ] Preenchi o diagnóstico de RPO e RTO de hoje
+* [ ] `make conferir e=1` ✅
 
 ### 2) Backup lógico
 
@@ -106,6 +112,7 @@ evidência está em [validacao_evidencia.md](./validacao_evidencia.md).
 * [ ] Arquivei a partição mais antiga em `/backup/arquivo`
 * [ ] Vi a tabela particionada nas réplicas
 * [ ] `make conferir e=9` ✅
+* [ ] `make status` termina com **🏁 Trilha concluída**
 
 ### 10) Desafios
 
