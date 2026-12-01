@@ -60,7 +60,7 @@ derruba:     ## para os containers (MANTEM os dados)
 	$(DC) down
 
 limpar:      ## para tudo e APAGA os dados de todos os nos (recomeca do zero)
-	$(DC) down -v
+	@SIM=$(SIM) bash scripts/limpar.sh
 
 logs:        ## segue o log de um no (make logs n=replica1)
 	$(DC) logs -f --tail 50 $(n)
