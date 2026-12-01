@@ -8,7 +8,9 @@
 #   1. cria o usuario replicador (se faltar);
 #   2. libera a replicacao no pg_hba.conf (se faltar);
 #   3. para cada replica: apaga a pasta de dados, apaga o slot antigo,
-#      clona o primario com pg_basebackup e liga.
+#      clona o primario com pg_basebackup e liga;
+#   4. cria a tabela teste_replicacao (se faltar): a etapa 6 grava nela;
+#   5. apaga a tabela teste_wal, da etapa 1 (se existir), como a secao 5.7.
 # ==========================================================================
 set -uo pipefail
 cd "$(dirname "$0")/.." && . scripts/comum.sh
@@ -44,6 +46,18 @@ for r in replica1 replica2; do
   bash scripts/esperar.sh "$r" >/dev/null || exit 1
   ok "$r clonado e ligado como réplica"
 done
+
+# a tabela do "teste de fogo" da secao 5.3: os testes da etapa 6 gravam nela
+sql primario "CREATE TABLE IF NOT EXISTS teste_replicacao (
+    id         serial PRIMARY KEY,
+    modo       text NOT NULL,
+    criado_em  timestamptz DEFAULT now()
+)" >/dev/null
+ok "tabela teste_replicacao (a que a etapa 6 usa)"
+
+# a secao 5.7 ("replica nao e backup") apaga a tabela do experimento da etapa 1
+sql primario "DROP TABLE IF EXISTS teste_wal" >/dev/null
+ok "tabela teste_wal, da etapa 1, removida (o que a seção 5.7 faz)"
 
 sleep 2
 bash scripts/status.sh
