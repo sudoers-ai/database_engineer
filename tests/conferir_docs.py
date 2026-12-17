@@ -11,11 +11,15 @@ O que e conferido:
      (e toda ancora #secao aponta para um titulo que existe);
   2. todo `make <alvo>` citado nos .md existe no Makefile;
   3. todo `make conferir e=N` citado tem a sua etapa no scripts/etapas.sh;
-  4. toda etapa da trilha (etapas/NN_*) esta no tests/seguir_trilha.py.
+  4. toda etapa da trilha (etapas/NN_*) esta no tests/seguir_trilha.py;
+  5. o `make conferir e=N` termina com a linha do resultado (e ela que a
+     Jornada mostra ao aluno). Roda com um docker falso: nada sobe.
 """
 import os
 import re
+import subprocess
 import sys
+import tempfile
 import unicodedata
 from urllib.parse import unquote
 
@@ -91,16 +95,70 @@ def conferir_trilha():
             erros.append("tests/seguir_trilha.py: falta a etapa %s na TRILHA" % etapa)
 
 
+# docker falso: responde so o que o make conferir pergunta, sem subir nada
+DOCKER_FALSO = r"""#!/bin/sh
+#   DOCKER_FALSO=desligado  o Docker nao responde
+#   DOCKER_FALSO=vazio      os containers estao ligados, mas nenhum no tem dados
+#   DOCKER_FALSO=pronto     tudo responde, e toda consulta devolve 't'
+[ "$DOCKER_FALSO" = desligado ] && exit 1
+case "$1" in
+  info) exit 0 ;;
+  inspect) echo running; exit 0 ;;
+  exec) [ "$DOCKER_FALSO" = pronto ] || exit 1
+        case " $* " in *" psql "*) echo t ;; esac
+        exit 0 ;;
+esac
+exit 1
+"""
+
+# (docker falso, e=, passa?, como a ultima linha comeca)
+SAIDAS = [
+    ("vazio", "2", False, "❌ Etapa 2:"),
+    ("pronto", "0", True, "✅ Etapa 0 conferida."),
+    ("desligado", "2", False, "❌ O Docker não está respondendo"),
+    ("pronto", "x", False, "uso: make conferir e=N"),
+]
+
+
+def ultima_linha(saida):
+    """A linha que a Jornada mostra: a ultima nao vazia, sem cores e sem o aviso do make."""
+    linhas = [l.strip() for l in re.sub(r"\x1b\[[0-9;]*m", "", saida).splitlines()]
+    linhas = [l for l in linhas if l and not re.match(r"make(\[\d+\])?: (\*\*\*|Entering|Leaving)", l)]
+    return linhas[-1] if linhas else ""
+
+
+def conferir_ultima_linha():
+    with tempfile.TemporaryDirectory() as pasta:
+        with open(os.path.join(pasta, "docker"), "w") as fh:
+            fh.write(DOCKER_FALSO)
+        os.chmod(os.path.join(pasta, "docker"), 0o755)
+        for modo, e, passa, esperado in SAIDAS:
+            env = dict(os.environ, PATH=pasta + os.pathsep + os.environ.get("PATH", ""), DOCKER_FALSO=modo)
+            proc = subprocess.run(["make", "--no-print-directory", "conferir", "e=" + e], cwd=RAIZ, env=env,
+                                  stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                  text=True, timeout=120)
+            ultima = ultima_linha(proc.stdout)
+            if (proc.returncode == 0) != passa:
+                erros.append("make conferir e=%s (docker %s): deveria %s, mas saiu com %d"
+                             % (e, modo, "passar" if passa else "falhar", proc.returncode))
+            if not ultima.startswith(esperado):
+                erros.append("make conferir e=%s (docker %s): a última linha deveria começar com %r, mas é %r"
+                             % (e, modo, esperado, ultima))
+    return len(SAIDAS)
+
+
 def main():
     nl = conferir_links()
     nm = conferir_make()
     conferir_trilha()
+    ns = conferir_ultima_linha()
     if erros:
         print("%s❌ %d problema(s):%s" % (R, len(erros), F))
         for e in erros:
             print("   " + e)
         return 1
-    print("%s✅ documentação coerente: %d links e %d comandos make conferidos.%s" % (V, nl, nm, F))
+    print("%s✅ documentação coerente: %d links e %d comandos make conferidos; %d saídas do make conferir.%s"
+          % (V, nl, nm, ns, F))
     return 0
 
 

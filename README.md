@@ -436,8 +436,9 @@ Conferindo a etapa 5 - Replicação assíncrona
   ❌ a tabela teste_replicacao não existe (seção 5.3)
   ❌ a tabela teste_wal ainda existe: falta o DROP da seção 5.7 (réplica não é backup)
 
-❌ Etapa 5: 7 pendência(s). Cada ❌ diz, entre parênteses, o que resolve. Roteiro: etapas/05_replicacao_assincrona/README.md
    Dúvidas comuns: docs/faq.md
+
+❌ Etapa 5: 7 pendência(s). Cada ❌ diz, entre parênteses, o que resolve. Roteiro: etapas/05_replicacao_assincrona/README.md
 
 make: *** [Makefile:110: conferir] Error 1
 ```

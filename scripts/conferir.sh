@@ -26,10 +26,10 @@ cd "$(dirname "$0")/.." && . scripts/comum.sh && . scripts/etapas.sh
 e="${1:-}"
 case "$e" in
   [0-9]) ;;
-  *)
+  *)  # o uso vem por ultimo: a ultima linha e a que a Jornada mostra ao aluno
+    echo "As etapas: 0 ambiente | 1 primário | 2 backup lógico | 3 backup físico | 4 PITR"
+    echo "           5 réplicas | 6 síncrona | 7 failover | 8 lógica | 9 particionamento"
     echo "uso: make conferir e=N   (N é a etapa, de 0 a 9)"
-    echo "     0 ambiente | 1 primário | 2 backup lógico | 3 backup físico | 4 PITR"
-    echo "     5 réplicas | 6 síncrona | 7 failover | 8 lógica | 9 particionamento"
     exit 1 ;;
 esac
 
@@ -50,11 +50,14 @@ fi
 MODO=detalhe
 "etapa_$e"
 
+# Em todo caminho, a ULTIMA linha e a do resultado: e ela que a Jornada mostra
+# ao aluno. Dicas (como o FAQ) vem antes dela.
 roteiro=$(roteiro_de "$e")
 echo
 if [ "$falhas" -gt 0 ]; then
-  echo -e "${R}❌ Etapa $e: $falhas pendência(s).${F} Cada ❌ diz, entre parênteses, o que resolve. Roteiro: $roteiro"
   echo -e "   ${C}Dúvidas comuns: docs/faq.md${F}"
+  echo
+  echo -e "${R}❌ Etapa $e: $falhas pendência(s).${F} Cada ❌ diz, entre parênteses, o que resolve. Roteiro: $roteiro"
   echo
   exit 1
 fi
