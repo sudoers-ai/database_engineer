@@ -542,7 +542,46 @@ disciplina coloca em prática. Assista antes da etapa indicada.
 - [Replicação 12 - Fazendo o Failback](https://www.youtube.com/watch?v=O0IeswOF5Jg&list=PLD3-a_5KsN3kWXVhnSjF4h8eCRYMObzwL) (5 min) — devolvendo o posto (seção 7.7)  
 - [Replicação 22 - Simulando Failover](https://www.youtube.com/watch?v=bSazDsEtwS4&list=PLD3-a_5KsN3kWXVhnSjF4h8eCRYMObzwL) (4 min) — com o repmgr, uma das ferramentas que automatizam isso (seção 7.9)  
 
-Ainda não há vídeos para as etapas 8 (replicação lógica) e 9 (particionamento).
+Desses três cursos antigos, ainda não há vídeos para as etapas 8 (replicação lógica) e 9 (particionamento); a etapa 9 aparece na Jornada DBRE logo abaixo.
+
+### 🎓 A Jornada DBRE — o curso completo
+
+O curso **DBRE com PostgreSQL** (65 aulas, gravadas em 2026) é a Jornada DBRE
+inteira. As aulas abaixo são as que este cluster coloca em prática, na etapa
+que cada uma ensina. A [playlist completa](https://www.youtube.com/playlist?list=PLJduK3kNxbUY)
+está no canal; as aulas de modelagem e transações estão na disciplina do Banco Sudoers.
+
+*Etapa 1 — Conhecer o primário*
+- [Aula 23 – Durabilidade, WAL e streaming: ler o log para fazer CDC](https://www.youtube.com/watch?v=lddXcbE1zPs&list=PLJduK3kNxbUY) — durabilidade e WAL, o assunto que abre a disciplina  
+
+*Etapa 3 — Backup físico*
+- [Curso de PostgreSQL Backup/Restore 02 - Backup de Cluster](https://www.youtube.com/watch?v=Om-15zGDuzA&list=PLJduK3kNxbUY) — a cópia do cluster inteiro  
+- [Curso de PostgreSQL Backup/Restore 18 - Backup Completo](https://www.youtube.com/watch?v=VgJZkfZ7H8A&list=PLJduK3kNxbUY) — o backup físico completo  
+- [Curso de PostgreSQL Backup/Restore 19 - Restauração Completa](https://www.youtube.com/watch?v=hGBex5pCHAw&list=PLJduK3kNxbUY) — a restauração física completa  
+
+*Etapa 4 — PITR*
+- [Aula 44 – PITR na prática: XID, WAL arquivado e ponto de parada](https://www.youtube.com/watch?v=fySnGuh1IAc&list=PLJduK3kNxbUY) — o PITR da etapa 4, na prática  
+
+*Etapa 5 — Replicação assíncrona*
+- [Aula 47 – Replicação por dentro: WAL, backup full, incrementais e split-brain](https://www.youtube.com/watch?v=QLINiGzj5cY&list=PLJduK3kNxbUY) — como a replicação funciona por dentro  
+- [Aula 48 – Log shipping x streaming: latência, RPO, failover e failback](https://www.youtube.com/watch?v=nl3nCJ2iUKg&list=PLJduK3kNxbUY) — RPO, failover e failback  
+- [Aula 49 – Criando uma réplica com pg_basebackup: provando que é só leitura](https://www.youtube.com/watch?v=XwDYcuta8DQ&list=PLJduK3kNxbUY) — a réplica nascendo com pg_basebackup  
+
+*Etapa 6 — Replicação síncrona*
+- [Aula 51 – Réplica fora do ar e réplica síncrona: o que acontece com o primário](https://www.youtube.com/watch?v=wvbYRaL7_10&list=PLJduK3kNxbUY) — o que acontece com o primário quando a réplica cai  
+
+*Etapa 7 — Failover e switchover*
+- [Aula 52 – Alta disponibilidade: janela de inconsistência, DNS e failover](https://www.youtube.com/watch?v=AwkQCTZyyXU&list=PLJduK3kNxbUY) — o conceito de alta disponibilidade por trás da etapa 7  
+- [Aula 53 – Failover manual: promover a réplica, timeline e que ficou para trás](https://www.youtube.com/watch?v=c7_klZschnw&list=PLJduK3kNxbUY) — o failover manual, passo a passo  
+- [Aula 54 – Split brain: dois masters ao mesmo tempo e por que usar testemunha](https://www.youtube.com/watch?v=Ym4PphgMjCE&list=PLJduK3kNxbUY) — o risco de dois primários e a testemunha  
+- [Aula 55 – Pool de conexões e pgpool: trocar o banco sem derrubar a aplicação](https://www.youtube.com/watch?v=gOi6fsEUoFU&list=PLJduK3kNxbUY) — pgpool: trocar o banco sem derrubar a aplicação  
+- [Curso de PostgreSQL Replicação 19 - Usando o Switchover](https://www.youtube.com/watch?v=Yo_BKYsYhJQ&list=PLJduK3kNxbUY) — o switchover planejado  
+- [Curso de PostgreSQL Replicação 21 - Daemon Repmgrd](https://www.youtube.com/watch?v=InkMxVbeuAs&list=PLJduK3kNxbUY) — automação do failover com o repmgr  
+
+*Etapa 9 — Particionamento*
+- [Aula 59 – Como escalar um banco: scale up, scale out, partição e réplica](https://www.youtube.com/watch?v=6QLbhnJ7U70&list=PLJduK3kNxbUY) — scale up, scale out e partição  
+- [Aula 60 – Particionamento: tablespace e partição por hash, lista e intervalo](https://www.youtube.com/watch?v=nAXIxMJbE8U&list=PLJduK3kNxbUY) — os tipos de partição: hash, lista e intervalo  
+- [Aula 61 – Tabelas particionadas por lista: o custo dos índices](https://www.youtube.com/watch?v=rVtx3upHjWY&list=PLJduK3kNxbUY) — o custo dos índices ao particionar  
 
 Deixe seu like e comentário nos vídeos do YouTube, isso ajuda e incentiva nosso trabalho.
 
