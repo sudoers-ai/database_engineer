@@ -24,7 +24,8 @@ bash scripts/guarda_prova.sh || exit 1
 guarda=$(mktemp -d)
 for x in .cenarios chamados; do [ -e "$x" ] && cp -a "$x" "$guarda/"; done
 falhas=0
-fal() { echo "  ❌ $*"; falhas=$((falhas + 1)); }
+# "reprovado" na linha: é o que a prova no GitHub usa para contar e nomear o que falhou
+fal() { echo "  ❌ $* (reprovado)"; falhas=$((falhas + 1)); }
 ultima() { sed 's/\x1b\[[0-9;]*m//g' | grep -v '^make' | grep -v '^\s*$' | tail -1; }
 conferir() { bash scripts/cenario.sh conferir "$1" 2>&1; }
 
