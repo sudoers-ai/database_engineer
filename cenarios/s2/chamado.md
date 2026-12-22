@@ -18,3 +18,11 @@ sem erro.
 2. **Antes de mexer no cluster**, salve o que só existe na `replica1`.
 3. Junte no `primario` e reconstrua a `replica1` como réplica.
 4. Confira: `make conferir c=s2`
+
+<!-- videos:inicio -->
+## 💡 Dica de apoio (grátis)
+
+Esta dica é grátis: o material explica o conceito por trás do chamado, não a resposta.
+
+- [DBRE com PostgreSQL | Aula 54 – Split brain: dois masters ao mesmo tempo e por que usar testemunha](https://www.youtube.com/watch?v=Ym4PphgMjCE)
+<!-- videos:fim -->

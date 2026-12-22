@@ -24,3 +24,12 @@ evento se perde e a partição `DEFAULT` continua existindo, vazia.
 5. Confira: `make conferir c=s3`
 
 A conferência chama a sua função com outras datas, dentro de uma transação que ela desfaz.
+
+<!-- videos:inicio -->
+## 💡 Dica de apoio (grátis)
+
+Esta dica é grátis: o material explica o conceito por trás do chamado, não a resposta.
+
+- [DBRE com PostgreSQL | Aula 60 – Particionamento: tablespace e partição por hash, lista e intervalo](https://www.youtube.com/watch?v=nAXIxMJbE8U)
+- [DBRE com PostgreSQL | Aula 61 – Tabelas particionadas por lista: o custo dos índices](https://www.youtube.com/watch?v=rVtx3upHjWY)
+<!-- videos:fim -->
