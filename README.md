@@ -1,6 +1,7 @@
 # 🐘 Liga Sudoers — Database Engineering
 
-<!-- JORNADA_NOME: pendente -->
+> 🗺️ **Na Jornada, este curso é «O banco que não pode cair».** O seu trabalho é transformar esse servidor solitário num cluster que sobrevive a erro humano, a queda de servidor e ao próprio crescimento.
+> Veja onde ele fica no [Mapa da Jornada](https://sudoers-ai.github.io/#/mapa/database_engineer) e [como a Jornada funciona](https://sudoers-ai.github.io/#/como).
 
 > Você só precisa de Docker: tudo roda em containers na sua máquina.
 
