@@ -178,35 +178,19 @@ etapa_0() {
 }
 
 # ------------------------------------------------------------------ etapa 1
-# A replica foi clonada? Olha os dados do no, ligado ou desligado (o roteiro
-# manda desligar replicas depois da etapa 5): o docker cp le um container parado
-clonada() { docker cp "dbe_$1:$(pasta_dados "$1")/PG_VERSION" - >/dev/null 2>&1; }
-
 etapa_1() {
   titulo "Conhecer o primário"
   rotulos "experimento do WAL" "queda de energia" "um dia de vendas"
-  local n ped r apagada=nao ausentes=""
+  local n ped
 
   item "experimento do WAL"
   if precisa_no_ar primario; then
     # a secao 5.7 apaga a teste_wal de proposito, para mostrar que o DROP
-    # tambem replica: depois dela, o rastro da etapa 1 deixa de existir. So
-    # pode ter sido ela quem apagou com a etapa 5 feita: o usuario replicador
-    # (5.1) e as duas replicas clonadas (5.2 e 5.4). O usuario sozinho nao
-    # prova nada, e sem isso vale o que a etapa 1 pede
-    if sql_v primario "SELECT to_regclass('teste_wal') IS NULL AND EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'replicador')"; then
-      apagada=sim
-      for r in replica1 replica2; do
-        if [ "$(container "$r")" = ausente ]; then ausentes="$ausentes $r"
-        elif ! clonada "$r"; then apagada=nao; fi
-      done
-    fi
-    if [ "$apagada" = sim ] && [ -n "$ausentes" ]; then
-      # sem o container, nao ha o que olhar
-      for r in $ausentes; do
-        marcar_fora "$r"; falhou "o nó $r não foi criado (make subir)"
-      done
-    elif [ "$apagada" = sim ]; then
+    # tambem replica: depois dela, o rastro da etapa 1 deixa de existir. O sinal
+    # de que foi ela fica no primario: o usuario replicador (5.1) e a tabela
+    # teste_replicacao (5.3). As replicas nao servem de sinal: o curso as
+    # desliga, esvazia e clona de novo. O usuario sozinho nao prova nada
+    if sql_v primario "SELECT to_regclass('teste_wal') IS NULL AND to_regclass('teste_replicacao') IS NOT NULL AND EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'replicador')"; then
       comecou
       fecho "experimento do WAL"
       passou "a tabela teste_wal foi apagada na etapa 5 (seção 5.7, de propósito): o experimento da etapa 1 ficou para trás"

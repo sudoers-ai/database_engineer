@@ -354,9 +354,7 @@ apontando para a etapa 7.
 
 A seção 5.7 apaga a tabela `teste_wal` de propósito, para mostrar que um
 `DROP` também é replicado. Depois dela não existe mais rastro da etapa 1
-para conferir, e é isso que a mensagem diz. Não precisa refazer nada. A
-conferência só aceita isso com as duas réplicas da etapa 5 clonadas, mesmo
-que estejam desligadas.
+para conferir, e é isso que a mensagem diz. Não precisa refazer nada.
 
 ### A etapa 3 diz que "a restauração ficou para trás"
 

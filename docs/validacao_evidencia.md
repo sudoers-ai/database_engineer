@@ -54,8 +54,9 @@ A etapa é quase toda de observação, mas deixa três rastros, e é isso que o
 comando confere: a tabela `teste_wal` (o experimento do LSN), a linha gravada
 um instante antes do `docker kill` (que sobreviveu) e os pedidos do
 `make carga`. Depois da etapa 5 a conferência muda: a seção 5.7 apaga a
-`teste_wal` de propósito e, com as duas réplicas clonadas, o comando passa
-a dizer que o experimento ficou para trás.
+`teste_wal` de propósito e, se o `primario` tem o usuário `replicador` e a
+tabela `teste_replicacao` (seção 5.3), o comando passa a dizer que o
+experimento ficou para trás.
 
 O resto da evidência é você responder sem consultar:
 

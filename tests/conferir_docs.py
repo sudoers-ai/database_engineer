@@ -278,45 +278,47 @@ def conferir_promocao_do_s2():
             erros.append("make cenario c=s2 (%s): %s" % (caso, "deveria abrir" if promove else "não pode promover a replica1"))
 
 
-# docker falso da etapa 1: a teste_wal não existe, o usuário replicador existe e a loja vendeu
+# docker falso da etapa 1: a teste_wal não existe, o usuário replicador existe e a loja vendeu.
+# ETAPA5 diz se o primario tem a teste_replicacao (5.3); REPLICAS, o estado dos containers das
+# réplicas ("" = não existem); DADOS, se elas têm dados
 DOCKER_ETAPA1 = r"""#!/bin/sh
 case "$1" in
   info) exit 0 ;;
   inspect) case "$*" in *replica*) echo "$REPLICAS" ;; *) echo running ;; esac; exit 0 ;;
-  cp) case "$2" in dbe_replica1:*/PG_VERSION) [ "$R1" = dados ] ;; dbe_replica2:*/PG_VERSION) [ "$R2" = dados ] ;; *) false ;; esac; exit ;;
+  cp) [ -n "$DADOS" ]; exit ;;
 esac
 case "$*" in
   *" psql "*) case "$*" in
+      *to_regclass*teste_replicacao*) echo "$ETAPA5" ;;
       *to_regclass*) echo t ;;
       *"FROM teste_wal"*) exit 1 ;;
       *"max(id)"*) echo 102000 ;;
       *) echo t ;;
     esac ;;
-  *"test -s"*) exit 1 ;;
+  *"test -s"*) [ -n "$DADOS" ]; exit ;;
 esac
 exit 0
 """
 
 
 def conferir_atalho_da_etapa1():
-    """Sem a teste_wal, a etapa 1 só passa se quem a apagou pode ter sido a seção 5.7: com as duas
-    réplicas clonadas, ligadas ou não (o roteiro manda desligá-las depois). Criar o usuário
-    replicador e vender não faz a etapa."""
-    casos = [  # (o caso, replica1, replica2, estado dos containers das réplicas, passa?)
-        ("só o usuário replicador e o make carga", "vazia", "vazia", "running", False),
-        ("etapa 5 pela metade, só a replica1", "dados", "vazia", "running", False),
-        ("etapa 5 feita, teste_wal apagada na 5.7", "dados", "dados", "running", True),
-        ("etapa 5 feita, réplicas desligadas", "dados", "dados", "exited", True),
-        ("réplicas vazias e desligadas", "vazia", "vazia", "exited", False),
-        ("réplicas sem container", "vazia", "vazia", "", False),
+    """Sem a teste_wal, a etapa 1 só passa com o que a etapa 5 deixa no primario (o usuário
+    replicador e a teste_replicacao). As réplicas não contam: o curso as desliga, esvazia e refaz.
+    Criar o usuário replicador e vender não faz a etapa."""
+    casos = [  # (o caso, teste_replicacao?, containers das réplicas, têm dados?, passa?)
+        ("só o usuário replicador e o make carga", "f", "running", "", False),
+        ("etapa 5 feita", "t", "running", "sim", True),
+        ("etapa 5 feita, réplicas desligadas", "t", "exited", "sim", True),
+        ("etapa 5 feita, réplica esvaziada (make zerar)", "t", "running", "", True),
+        ("etapa 5 feita, sem os containers das réplicas", "t", "", "", True),
     ]
-    for caso, r1, r2, estado, passa in casos:
+    for caso, etapa5, containers, dados, passa in casos:
         rc, saida, _ = rodar_em_copia(DOCKER_ETAPA1, ["bash", "scripts/conferir.sh", "1"],
-                                      {"R1": r1, "R2": r2, "REPLICAS": estado})
+                                      {"ETAPA5": etapa5, "REPLICAS": containers, "DADOS": dados})
         if (rc == 0) != passa:
             erros.append("make conferir e=1 (%s): deveria %s" % (caso, "passar" if passa else "reprovar"))
-        elif passa and "make ligar" in saida:
-            erros.append("make conferir e=1 (%s): manda ligar uma réplica contra o roteiro" % caso)
+        elif passa and ("make ligar" in saida or "seção 1.4: CREATE TABLE" in saida):
+            erros.append("make conferir e=1 (%s): manda o aluno refazer ou ligar o que o roteiro desfez" % caso)
 
 
 def main():
