@@ -147,6 +147,8 @@ cd database_engineer
 
 É a mesma pasta do botão **Instalar**, então a Jornada reconhece a cópia. Se ela já estiver aberta, recarregue a página.
 
+Já baixou em outra pasta e ainda não clicou em **Instalar**? Mova a pasta do curso para `~/jornada` e recarregue a página. Se já clicou, peça ajuda na Recepção da Liga antes de mover.
+
 (Se você seguiu um dos guias de preparação, [Windows](./docs/windows.md),
 [Mac](./docs/mac.md) ou [Linux](./docs/linux.md), já fez isso. No Windows,
 dentro do terminal do Ubuntu.)
