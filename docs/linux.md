@@ -106,11 +106,16 @@ GNU Make 4.3
 
 ## Passo 4 — Baixar o repositório
 
+Digite uma linha de cada vez:
+
 ```bash
-cd ~
+mkdir -p ~/jornada
+cd ~/jornada
 git clone https://github.com/sudoers-ai/database_engineer.git
 cd database_engineer
 ```
+
+É a mesma pasta do botão **Instalar**, então a Jornada reconhece a cópia. Se ela já estiver aberta, recarregue a página.
 
 Pronto. Volte ao README principal e siga do passo
 **[3. Confira o terreno](../README.md#3-confira-o-terreno)** (`make verificar`).
@@ -128,7 +133,7 @@ um nó). `Ctrl+Shift+T` abre uma nova aba na maioria dos terminais. Numa
 janela nova, entre na pasta:
 
 ```bash
-cd ~/database_engineer
+cd ~/jornada/database_engineer
 ```
 
 **Conectar um cliente gráfico (DBeaver, pgAdmin...).** Não é necessário para
@@ -137,7 +142,7 @@ são `5461` e `5462`), usuário `sudoers`, senha `password`. Se você tem um
 PostgreSQL instalado na máquina (porta `5432`), ele não atrapalha.
 
 **Ao fim da aula.** `make derruba` para os containers e mantém o seu
-progresso. Na próxima aula: `cd ~/database_engineer` e `make subir`.
+progresso. Na próxima aula: `cd ~/jornada/database_engineer` e `make subir`.
 
 ---
 

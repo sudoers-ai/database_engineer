@@ -136,10 +136,16 @@ portas deste repositório (5460 a 5464) são outras.
 
 ### 1. Baixe o repositório
 
+Digite uma linha de cada vez:
+
 ```bash
+mkdir -p ~/jornada
+cd ~/jornada
 git clone https://github.com/sudoers-ai/database_engineer.git
 cd database_engineer
 ```
+
+É a mesma pasta do botão **Instalar**, então a Jornada reconhece a cópia. Se ela já estiver aberta, recarregue a página.
 
 (Se você seguiu um dos guias de preparação, [Windows](./docs/windows.md),
 [Mac](./docs/mac.md) ou [Linux](./docs/linux.md), já fez isso. No Windows,
