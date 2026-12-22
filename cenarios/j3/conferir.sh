@@ -1,5 +1,5 @@
 # j3: sem slot esquecido, réplicas protegidas e teto
-parados=$(q primario "SELECT coalesce(string_agg(slot_name, ', '), '') FROM pg_replication_slots WHERE NOT active")
+parados=$(q primario "SELECT coalesce(string_agg(slot_name, ', '), '') FROM pg_replication_slots WHERE NOT active AND slot_name NOT IN ('replica1', 'replica2')")   # as réplicas: abaixo, com espera
 [ -z "$parados" ] && passou "nenhum slot parado segurando WAL" || falhou "ainda há slot sem ninguém lendo: $parados"
 for r in replica1 replica2; do
   ate 10 replica_ligada "$r" && passou "$r continua recebendo o WAL, com o slot dela" \
