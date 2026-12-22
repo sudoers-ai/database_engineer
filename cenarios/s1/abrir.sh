@@ -1,6 +1,8 @@
 # s1: backup base, um dia de trabalho, um UPDATE largo demais e mais trabalho
 precisa_arquivamento
 marca_criar
+# fica depois do make cenario c=0: o make conferir e=4 precisa saber que o s1 usou o restauracao
+date +%Y-%m-%dT%H:%M:%S > "$ESTADO/s1.historico"
 q primario "DROP TABLE IF EXISTS chamados.contratos;
   CREATE TABLE chamados.contratos (id integer PRIMARY KEY, id_pessoa bigint NOT NULL, plano text NOT NULL,
     mensalidade numeric(8,2) NOT NULL, situacao text NOT NULL);

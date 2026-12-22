@@ -19,6 +19,7 @@ O que e conferido:
 """
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -189,10 +190,68 @@ def conferir_sem_atalho_da_etapa5():
                 erros.append("%s: script que cria o usuário da etapa 5 pelo aluno" % caminho)
 
 
+# docker falso das conferências de regra: cluster no ar, consultas respondidas pelo texto
+DOCKER_ETAPA4 = r"""#!/bin/sh
+case "$1" in info) exit 0 ;; inspect) echo running; exit 0 ;; esac
+case "$*" in
+  *" psql "*) case "$*" in
+      *chamados.contratos*) echo t ;;
+      *timeline_id*) echo "$TIMELINE" ;;
+      *dbe_restauracao*) echo f ;;
+      *) echo t ;;
+    esac ;;
+esac
+exit 0
+"""
+
+
+def rodar_em_copia(docker_falso, comando, variaveis, preparar=()):
+    """Roda o comando numa cópia descartável do repositório, com um docker falso.
+    Devolve (código de saída, saída, o que o docker falso anotou em $ANOTACOES)."""
+    with tempfile.TemporaryDirectory() as tmp:
+        repo = os.path.join(tmp, "repo")
+        shutil.copytree(RAIZ, repo, ignore=shutil.ignore_patterns(".git", ".cenarios", "chamados", "entregas"))
+        with open(os.path.join(tmp, "docker"), "w") as fh:
+            fh.write(docker_falso)
+        os.chmod(os.path.join(tmp, "docker"), 0o755)
+        for caminho in preparar:
+            os.makedirs(os.path.dirname(os.path.join(repo, caminho)), exist_ok=True)
+            open(os.path.join(repo, caminho), "w").close()
+        anotacoes = os.path.join(tmp, "anotacoes")
+        env = dict(os.environ, PATH=tmp + os.pathsep + os.environ.get("PATH", ""), ANOTACOES=anotacoes, **variaveis)
+        proc = subprocess.run(comando, cwd=repo, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                              stderr=subprocess.STDOUT, text=True, timeout=120)
+        anotado = ""
+        if os.path.exists(anotacoes):
+            with open(anotacoes) as fh:
+                anotado = fh.read()
+        return proc.returncode, proc.stdout, anotado
+
+
+def conferir_atalho_do_s1_na_etapa4():
+    """Uma chamados.contratos no restauracao só vale pela etapa 4 se o s1 foi mesmo aberto ou resolvido,
+    e com o nó já numa timeline nova."""
+    casos = [  # (o caso, arquivos em .cenarios, timeline do restauracao, o atalho vale?)
+        ("tabela criada à mão, sem o s1", (), "2", False),
+        ("s1 resolvido", (".cenarios/s1.resolvido",), "2", True),
+        ("s1 aberto", (".cenarios/s1.aberto",), "3", True),
+        ("s1 aberto e desfeito", (".cenarios/s1.historico",), "2", True),
+        ("s1 aberto, restauracao sem recuperação", (".cenarios/s1.aberto",), "1", False),
+    ]
+    for caso, arquivos, timeline, vale in casos:
+        _, saida, _ = rodar_em_copia(DOCKER_ETAPA4, ["bash", "scripts/conferir.sh", "4"],
+                                     {"TIMELINE": timeline}, arquivos)
+        if ("reaproveitado no chamado s1" in saida) != vale:
+            erros.append("make conferir e=4 (%s): o atalho do s1 %s" % (caso, "deveria valer" if vale else "não pode valer"))
+    if '"$ESTADO/s1.historico"' not in ler("cenarios/s1/abrir.sh"):
+        erros.append("cenarios/s1/abrir.sh: não deixa o rastro de que o s1 foi aberto (s1.historico)")
+
+
 def main():
     nl = conferir_links()
     conferir_chamados()
     conferir_sem_atalho_da_etapa5()
+    conferir_atalho_do_s1_na_etapa4()
     nm = conferir_make()
     conferir_trilha()
     ns = conferir_ultima_linha()

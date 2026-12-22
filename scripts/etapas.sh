@@ -337,7 +337,11 @@ etapa_4() {
   else
     falhou "falta o backup base em /backup/base/pitr (seção 4.3)"
   fi
-  if sql_v restauracao "SELECT to_regclass('chamados.contratos') IS NOT NULL" 2>/dev/null; then
+  # so vale se o s1 foi mesmo aberto ou resolvido (.cenarios/s1.*) e o no ja
+  # passou por uma recuperacao: a tabela sozinha qualquer um cria a mao
+  if compgen -G '.cenarios/s1.*' >/dev/null \
+     && sql_v restauracao "SELECT to_regclass('chamados.contratos') IS NOT NULL" 2>/dev/null \
+     && [ "$(sql restauracao "SELECT timeline_id FROM pg_control_checkpoint()")" -ge 2 ] 2>/dev/null; then
     # o chamado s1 e uma volta no tempo que reaproveita o restauracao: o no ja
     # nao guarda o que a etapa 4 deixou
     fecho "volta no tempo"
