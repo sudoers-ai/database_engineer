@@ -247,11 +247,43 @@ def conferir_atalho_do_s1_na_etapa4():
         erros.append("cenarios/s1/abrir.sh: não deixa o rastro de que o s1 foi aberto (s1.historico)")
 
 
+# docker falso do s2: tudo responde bem, menos o que o caso manda dar errado
+DOCKER_S2 = r"""#!/bin/sh
+case "$1" in info) exit 0 ;; inspect) echo running; exit 0 ;; esac
+case "$*" in
+  *" psql "*) case "$*" in
+      *"ALTER SYSTEM SET archive_mode"*) exit "$ALTER_SAI" ;;
+      *"SHOW archive_mode"*) echo "$ARQUIVAMENTO" ;;
+      *pg_promote*) echo promovida >> "$ANOTACOES" ;;
+      *"count(*) FROM pg_replication_slots"*) echo 1 ;;
+      *"SELECT pg_is_in_recovery()") echo f ;;
+      *) echo t ;;
+    esac ;;
+esac
+exit 0
+"""
+
+
+def conferir_promocao_do_s2():
+    """O s2 só promove a replica1 com o arquivamento dela desligado: senão ela grava no WAL da produção."""
+    casos = [  # (o caso, saída do ALTER SYSTEM, archive_mode depois do restart, promove?)
+        ("tudo certo", "0", "off", True),
+        ("o ALTER SYSTEM falha", "1", "off", False),
+        ("a replica1 volta arquivando", "0", "on", False),
+    ]
+    for caso, sai, arquivamento, promove in casos:
+        rc, _, anotado = rodar_em_copia(DOCKER_S2, ["bash", "scripts/cenario.sh", "abrir", "s2"],
+                                        {"ALTER_SAI": sai, "ARQUIVAMENTO": arquivamento})
+        if ("promovida" in anotado) != promove or (rc == 0) != promove:
+            erros.append("make cenario c=s2 (%s): %s" % (caso, "deveria abrir" if promove else "não pode promover a replica1"))
+
+
 def main():
     nl = conferir_links()
     conferir_chamados()
     conferir_sem_atalho_da_etapa5()
     conferir_atalho_do_s1_na_etapa4()
+    conferir_promocao_do_s2()
     nm = conferir_make()
     conferir_trilha()
     ns = conferir_ultima_linha()

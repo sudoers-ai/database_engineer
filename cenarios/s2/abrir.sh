@@ -11,9 +11,10 @@ q primario "DROP TABLE IF EXISTS chamados.balcao;
 q primario "CHECKPOINT" >/dev/null
 ate 30 replicas_em_dia || recusa "As réplicas não alcançaram o primario: veja make status."
 # a réplica promovida não pode arquivar no /backup/wal (a linha do tempo dela ficaria no arquivo)
-q replica1 "ALTER SYSTEM SET archive_mode = 'off'" >/dev/null
+q replica1 "ALTER SYSTEM SET archive_mode = 'off'" >/dev/null || recusa "Não consegui montar o problema (desligar o arquivamento da replica1)."
 docker restart dbe_replica1 >/dev/null
 ate 60 replica_ligada replica1 || recusa "A replica1 não voltou a ler o primario."
+[ "$(q replica1 "SHOW archive_mode")" = off ] || recusa "Não consegui montar o problema (a replica1 voltou ainda arquivando)."
 q replica1 "SELECT pg_promote(true, 60)" >/dev/null
 [ "$(q replica1 "SELECT pg_is_in_recovery()")" = f ] || recusa "Não consegui montar o problema (a promoção)."
 # cada lado vende por conta própria, a partir do mesmo id
