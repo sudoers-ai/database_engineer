@@ -1,0 +1,8 @@
+# A família de imagens da Liga a que esta disciplina pertence.
+# Esta disciplina usa os PRÓPRIOS dados (infra/init/), gerados no primeiro
+# make subir, e não carrega um momento da Liga. Por isso há FAMILIA e não há
+# MOMENTO.
+#
+# As imagens são as oficiais do PostgreSQL, 17 e 18: a disciplina ensina a
+# migrar de uma versão para a outra, e o Postgres único da família é o 16.
+FAMILIA=2027.1
