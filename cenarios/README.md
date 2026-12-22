@@ -17,7 +17,7 @@ Para quem mantém o repositório. O aluno usa só os comandos do README.
 
 Os três `.sh` rodam dentro do motor, `scripts/cenario.sh`, com as funções de
 `scripts/comum.sh` e `scripts/chamados.sh`: `q <nó> "<sql>"`, `q_sessao`, `no <nó>`,
-`precisa_primario`, `precisa_replicas`, `precisa_arquivamento`, `guardar`/`ler`
+`no_prazo`, `precisa_primario`, `precisa_replicas`, `precisa_arquivamento`, `guardar`/`ler`
 (o estado do chamado), `marca_criar`, `guardar_parametro`/`devolver_parametro`,
 `sessao`, `sessao_parada` e `refazer_replica`.
 
@@ -32,6 +32,10 @@ Os três `.sh` rodam dentro do motor, `scripts/cenario.sh`, com as funções de
 * **O resto do cluster continua de pé:** os objetos ficam no schema `chamados`, e o
   `desfazer.sh` devolve os parâmetros como estavam.
 * **A última linha diz o que falta**, em português: é ela que a Jornada mostra.
+* **O que o aluno escreveu tem limite de tempo** quando a conferência o roda: comando
+  de shell com `no_prazo` (20 s; o 124 nunca conta como recusa), SQL com
+  `statement_timeout`, que um `WHEN OTHERS` não engole. Nunca mate um processo
+  dentro do nó por sinal: o órfão dele faz o PostgreSQL reiniciar.
 * **O repositório não sabe de tokens.** O relógio, o preço das dicas e os tokens de
   conhecimento são da Jornada.
 * **Sem solução aqui:** o repositório é público. As soluções ficam num lugar privado.

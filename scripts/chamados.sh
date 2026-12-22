@@ -17,6 +17,19 @@ q() { docker exec -i -e PGOPTIONS="$PGQ" "dbe_$1" psql -X -q -At -v ON_ERROR_STO
 # vários comandos lidos da entrada, numa sessão só
 q_sessao() { docker exec -i -e PGOPTIONS="$PGQ" "dbe_$1" psql -X -q -At -v ON_ERROR_STOP=1 -U sudoers -d liga_sudoers 2>&1; }
 no() { docker exec -u postgres "dbe_$1" bash -c "$2"; }        # um comando dentro do nó
+# o mesmo, para um comando escrito pelo aluno: se em 20 s não terminar, devolve 124.
+# O limite corre aqui fora (o Mac não tem o timeout) e o processo NÃO é morto dentro
+# do nó: um órfão morto por sinal chega ao postmaster, e o PostgreSQL reinicia tudo
+no_prazo() {
+  local p fim=$(( SECONDS + 20 ))
+  docker exec -u postgres "dbe_$1" bash -c "$2" &
+  p=$!
+  while kill -0 "$p" 2>/dev/null; do
+    if [ "$SECONDS" -ge "$fim" ]; then kill -9 "$p"; wait "$p" 2>/dev/null; return 124; fi
+    sleep 0.2
+  done
+  wait "$p"
+}
 
 precisa_no_ar() {
   local n

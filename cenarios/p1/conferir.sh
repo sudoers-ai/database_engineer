@@ -8,12 +8,18 @@ else
   no primario "printf antigo > /backup/wal/$prova; printf novo > /tmp/$prova; printf novo2 > /tmp/$prova.2"
   c2=${cmd//%p//tmp/$prova.2}; c2=${c2//%f/$prova.2}
   grava=0
-  no primario "cd \$PGDATA && { $c2 ; }" >/dev/null 2>&1 && [ "$(no primario "cat /backup/wal/$prova.2 2>/dev/null")" = novo2 ] && grava=1
-  if [ "$grava" = 1 ]; then
+  no_prazo primario "cd \$PGDATA && { $c2 ; }" >/dev/null 2>&1; rc=$?
+  [ $rc = 0 ] && [ "$(no primario "cat /backup/wal/$prova.2 2>/dev/null")" = novo2 ] && grava=1
+  if [ $rc = 124 ]; then
+    falhou "o archive_command não termina: passou de 20 s sem gravar o segmento em /backup/wal"
+  elif [ "$grava" = 1 ]; then
     passou "o archive_command grava um segmento novo em /backup/wal"
     # a proteção: com um arquivo diferente no destino, o comando tem de falhar e não mexer nele
     c1=${cmd//%p//tmp/$prova}; c1=${c1//%f/$prova}
-    if ! no primario "cd \$PGDATA && { $c1 ; }" >/dev/null 2>&1 && [ "$(no primario "cat /backup/wal/$prova 2>/dev/null")" = antigo ]; then
+    no_prazo primario "cd \$PGDATA && { $c1 ; }" >/dev/null 2>&1; rc=$?
+    if [ $rc = 124 ]; then
+      falhou "com um arquivo diferente no destino, o archive_command fica parado em vez de falhar (passou de 20 s)"
+    elif [ $rc != 0 ] && [ "$(no primario "cat /backup/wal/$prova 2>/dev/null")" = antigo ]; then
       passou "o arquivamento continua recusando sobrescrever um arquivo diferente"
     else
       falhou "o archive_command agora aceita um arquivo diferente com o mesmo nome: a proteção do arquivo se perdeu"
