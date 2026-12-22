@@ -13,7 +13,9 @@ O que e conferido:
   3. todo `make conferir e=N` citado tem a sua etapa no scripts/etapas.sh;
   4. toda etapa da trilha (etapas/NN_*) esta no tests/seguir_trilha.py;
   5. o `make conferir e=N` termina com a linha do resultado (e ela que a
-     Jornada mostra ao aluno). Roda com um docker falso: nada sobe.
+     Jornada mostra ao aluno). Roda com um docker falso: nada sobe;
+  6. os 9 chamados estao completos, as imagens sao fixas e a familia esta em
+     liga.versao.
 """
 import os
 import re
@@ -147,8 +149,31 @@ def conferir_ultima_linha():
     return len(SAIDAS)
 
 
+def conferir_chamados():
+    """Os 9 chamados completos, os textos sem a palavra antiga e as imagens fixas."""
+    for c in ["%s%d" % (n, i) for n in "jps" for i in (1, 2, 3)]:
+        for a in ("chamado.md", "dica1.md", "dica2.md", "dica3.md", "abrir.sh", "desfazer.sh", "conferir.sh"):
+            if not os.path.isfile(os.path.join(RAIZ, "cenarios", c, a)):
+                erros.append("cenarios/%s: falta %s" % (c, a))
+        md = "cenarios/%s/chamado.md" % c
+        if os.path.isfile(os.path.join(RAIZ, md)):
+            texto = ler(md)
+            if not (texto.startswith("# ") and "**De:**" in texto and "**Está resolvido quando:**" in texto):
+                erros.append("%s: falta o título, o **De:** ou o **Está resolvido quando:**" % md)
+    for md in arquivos_md():
+        if "moeda" in ler(md).lower():
+            erros.append("%s: usa a palavra antiga (o nome é «tokens de conhecimento»)" % md)
+    for imagem in re.findall(r"^\s*image:\s*(\S+)", ler("docker-compose.yml"), re.M):
+        if not re.match(r"^postgres:1[78]$", imagem):
+            erros.append("docker-compose.yml: imagem fora do combinado (postgres:17 ou postgres:18): %s" % imagem)
+    versao = ler("liga.versao") if os.path.isfile(os.path.join(RAIZ, "liga.versao")) else ""
+    if not re.search(r"^FAMILIA=\d{4}\.\d+$", versao, re.M):
+        erros.append("liga.versao: falta a linha FAMILIA=AAAA.N")
+
+
 def main():
     nl = conferir_links()
+    conferir_chamados()
     nm = conferir_make()
     conferir_trilha()
     ns = conferir_ultima_linha()

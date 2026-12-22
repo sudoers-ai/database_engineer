@@ -119,6 +119,12 @@ retrato do cluster, o que já está feito em cada etapa e qual é a próxima; e
 * [ ] Escolhi o meu nível em [desafios/desafios.md](../desafios/desafios.md)
 * [ ] Entregáveis prontos
 
+### Chamados do dia a dia
+
+* [ ] 🟢 Júnior: `j1`, `j2` e `j3` com `make conferir c=` ✅
+* [ ] 🟡 Pleno: `p1`, `p2` e `p3` com `make conferir c=` ✅
+* [ ] 🔴 Sênior: `s1`, `s2` e `s3` com `make conferir c=` ✅
+
 ### Ao fim de cada aula
 
 * [ ] `make derruba` (para os containers e **mantém** o seu progresso)

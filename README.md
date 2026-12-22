@@ -1,5 +1,7 @@
 # 🐘 Liga Sudoers — Database Engineering
 
+<!-- JORNADA_NOME: pendente -->
+
 > Você só precisa de Docker: tudo roda em containers na sua máquina.
 
 Bem-vindo ao **Database Engineering**. Este é um laboratório 100% prático:
@@ -331,18 +333,19 @@ Todo bloco de comando dos roteiros diz **onde** ele deve ser colado:
 Cada etapa é uma pasta com o seu próprio README. **Siga na ordem** — cada uma
 termina dizendo para onde ir.
 
-| # | Etapa | O que você faz | A prova de que deu certo |
-|---|---|---|---|
-| 1 | [Conhecer o primário](./etapas/01_primario/README.md) | Explora o servidor, os arquivos e o WAL | `make conferir e=1`, e você sabe dizer o RPO e o RTO de hoje |
-| 2 | [Backup lógico](./etapas/02_backup_logico/README.md) | `pg_dump` em 3 formatos e restaura uma tabela apagada | `make conferir e=2` |
-| 3 | [Backup físico](./etapas/03_backup_fisico/README.md) | `pg_basebackup` e restaura o servidor inteiro em outro nó | `make conferir e=3` |
-| 4 | [PITR](./etapas/04_pitr/README.md) | Arquiva o WAL e volta ao segundo antes de um desastre | `make conferir e=4` |
-| 5 | [Replicação assíncrona](./etapas/05_replicacao_assincrona/README.md) | Cria duas réplicas com *replication slots* | `make conferir e=5` |
-| 6 | [Replicação síncrona](./etapas/06_replicacao_sincrona/README.md) | Garante que nenhuma venda confirmada se perca | `make conferir e=6` |
-| 7 | [Failover e switchover](./etapas/07_failover/README.md) | Derruba o primário, promove a réplica e reconstrói o cluster | `make conferir e=7` |
-| 8 | [Replicação lógica](./etapas/08_replicacao_logica/README.md) | Replica para o PostgreSQL 18 e ensaia a migração | `make conferir e=8` |
-| 9 | [Particionamento](./etapas/09_particionamento/README.md) | Particiona `pedidos` por mês, sem parar a loja | `make conferir e=9` |
-| 10 | [Desafios](./desafios/desafios.md) | Júnior, Pleno e Sênior | Os seus entregáveis |
+| # | Etapa | O que você faz | A prova de que deu certo | Vale |
+|---|---|---|---|---|
+| 0 | [Ambiente](#4-suba-o-cluster) | Sobe o cluster | `make conferir e=0` | base (não conta) |
+| 1 | [Conhecer o primário](./etapas/01_primario/README.md) | Explora o servidor, os arquivos e o WAL | `make conferir e=1`, e você sabe dizer o RPO e o RTO de hoje | conta |
+| 2 | [Backup lógico](./etapas/02_backup_logico/README.md) | `pg_dump` em 3 formatos e restaura uma tabela apagada | `make conferir e=2` | conta |
+| 3 | [Backup físico](./etapas/03_backup_fisico/README.md) | `pg_basebackup` e restaura o servidor inteiro em outro nó | `make conferir e=3` | conta |
+| 4 | [PITR](./etapas/04_pitr/README.md) | Arquiva o WAL e volta ao segundo antes de um desastre | `make conferir e=4` | conta |
+| 5 | [Replicação assíncrona](./etapas/05_replicacao_assincrona/README.md) | Cria duas réplicas com *replication slots* | `make conferir e=5` | conta |
+| 6 | [Replicação síncrona](./etapas/06_replicacao_sincrona/README.md) | Garante que nenhuma venda confirmada se perca | `make conferir e=6` | conta |
+| 7 | [Failover e switchover](./etapas/07_failover/README.md) | Derruba o primário, promove a réplica e reconstrói o cluster | `make conferir e=7` | conta |
+| 8 | [Replicação lógica](./etapas/08_replicacao_logica/README.md) | Replica para o PostgreSQL 18 e ensaia a migração | `make conferir e=8` | conta |
+| 9 | [Particionamento](./etapas/09_particionamento/README.md) | Particiona `pedidos` por mês, sem parar a loja | `make conferir e=9` | conta |
+| 10 | [Desafios](./desafios/desafios.md) | Júnior, Pleno e Sênior, sem roteiro | Os seus entregáveis | extra (não conta) |
 
 Tempo estimado: 6 a 8 horas, que podem ser divididas em várias aulas. O
 ambiente guarda o seu progresso entre uma aula e outra (`make derruba` no
@@ -482,6 +485,41 @@ etapa 3 restaurou. Nos dois casos a conferência avisa que aquele trecho
 
 ---
 
+## 🚨 Os chamados do dia a dia
+
+Terminou o passo a passo? Agora o trabalho chega como chega na vida real: alguém
+relata um problema, sem dizer a causa. O chamado cria o problema no **seu**
+cluster; você investiga, conserta e a conferência diz se ficou certo **sem
+estragar o resto**.
+
+```bash
+make cenario c=j1     # abre o chamado j1: cria o problema e mostra o pedido
+make dica c=j1        # a próxima dica (são 3 por chamado)
+make conferir c=j1    # resolveu?
+make cenarios         # os 9 chamados: abertos, resolvidos e as dicas vistas
+make cenario c=0      # desfaz o chamado aberto (os seus arquivos ficam)
+```
+
+| Nível | Chamado | Quem pede | O pedido | Vem depois da etapa |
+|---|---|---|---|---|
+| 🟢 Júnior | [j1](./cenarios/j1/chamado.md) | Bruno, de Produto | O reajuste de preços não termina | 1 |
+| 🟢 Júnior | [j2](./cenarios/j2/chamado.md) | Marina, de Marketing | Sumiram cupons da campanha | 2 |
+| 🟢 Júnior | [j3](./cenarios/j3/chamado.md) | Mariana, de Plataforma | O disco do banco só cresce | 5 |
+| 🟡 Pleno | [p1](./cenarios/p1/chamado.md) | Diego, de Engenharia de Dados | O alerta do arquivamento não para | 4 |
+| 🟡 Pleno | [p2](./cenarios/p2/chamado.md) | Carla, de Atendimento | As vendas não confirmam | 5 e 6 |
+| 🟡 Pleno | [p3](./cenarios/p3/chamado.md) | Bianca, de Dados & BI | O painel do BI parou no tempo | 8 |
+| 🔴 Sênior | [s1](./cenarios/s1/chamado.md) | Rafaela, da Controladoria | As mensalidades viraram R$ 9,90 | 4 |
+| 🔴 Sênior | [s2](./cenarios/s2/chamado.md) | Teresa, da Diretoria de Operações | Duas lojas vendendo em servidores diferentes | 5 e 7 |
+| 🔴 Sênior | [s3](./cenarios/s3/chamado.md) | Gabriela, de Governança | Os eventos não têm retenção nem partição para o mês que vem | 9 |
+
+* **Um chamado aberto de cada vez.** Os problemas mexem no mesmo cluster.
+* Enquanto um chamado está aberto, o `make status` pode mostrar pendência numa
+  etapa antiga (é o próprio problema). `make cenario c=0` devolve o cluster.
+* Alguns chamados param, religam ou promovem nós do **seu** laboratório. Nada
+  fora dele é tocado.
+
+---
+
 ## 📺 Recursos complementares
 
 Os vídeos abaixo, do canal da Sudoers, explicam os fundamentos que esta
@@ -610,6 +648,7 @@ make status         # o retrato do cluster (quem é primário, quem é réplica)
 make psql n=replica1    # entra no banco de um nó
 make carga t=30     # simula 30 segundos de vendas no primário
 make conferir e=5   # fiz certo? confere a etapa 5, item por item
+make cenario c=j1   # abre um chamado do dia a dia (make cenarios lista os 9)
 make derruba        # para tudo, MANTENDO os dados (use ao fim da aula)
 make subir          # volta de onde parou
 make limpar         # para tudo e APAGA os dados (recomeça do zero)
@@ -626,8 +665,9 @@ Antes de enviar uma mudança nos roteiros, rode as duas conferências de quem
 mantém o repositório (precisam de Python 3 na máquina; o aluno não precisa):
 
 ```bash
-python3 tests/conferir_docs.py                      # links, âncoras e comandos make (sem Docker)
-make limpar SIM=1 && python3 tests/seguir_trilha.py       # executa a trilha inteira, como um aluno (~5 min)
+make testar-docs                    # links, âncoras, comandos citados, chamados (sem Docker)
+make testar-trilha SIM=1            # APAGA o cluster: nada passa sem fazer, e a trilha inteira passa (~8 min)
+make testar-cenarios SIM=1          # abre cada chamado e confere que não passa sem solução (~3 min)
 ```
 
 O `seguir_trilha.py` roda cada bloco marcado com `<!-- rodar: ... -->` nos
