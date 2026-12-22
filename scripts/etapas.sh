@@ -185,10 +185,12 @@ etapa_1() {
 
   item "experimento do WAL"
   if precisa_no_ar primario; then
-    if sql_v primario "SELECT to_regclass('teste_wal') IS NULL AND EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'replicador')"; then
-      # a secao 5.7 apaga a teste_wal de proposito, para mostrar que o DROP
-      # tambem replica: depois dela, o rastro da etapa 1 deixa de existir
-      # (o usuario replicador, da secao 5.1, e o sinal de que a etapa 5 comecou)
+    # a secao 5.7 apaga a teste_wal de proposito, para mostrar que o DROP
+    # tambem replica: depois dela, o rastro da etapa 1 deixa de existir. O sinal
+    # de que foi ela fica no primario: o usuario replicador (5.1) e a tabela
+    # teste_replicacao (5.3). As replicas nao servem de sinal: o curso as
+    # desliga, esvazia e clona de novo. O usuario sozinho nao prova nada
+    if sql_v primario "SELECT to_regclass('teste_wal') IS NULL AND to_regclass('teste_replicacao') IS NOT NULL AND EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'replicador')"; then
       comecou
       fecho "experimento do WAL"
       passou "a tabela teste_wal foi apagada na etapa 5 (seção 5.7, de propósito): o experimento da etapa 1 ficou para trás"
