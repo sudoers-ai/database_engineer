@@ -282,7 +282,8 @@ def conferir_promocao_do_s2():
 DOCKER_ETAPA1 = r"""#!/bin/sh
 case "$1" in
   info) exit 0 ;;
-  inspect) case "$*" in *replica*) echo "${REPLICAS:-running}" ;; *) echo running ;; esac; exit 0 ;;
+  inspect) case "$*" in *replica*) echo "$REPLICAS" ;; *) echo running ;; esac; exit 0 ;;
+  cp) case "$2" in dbe_replica1:*/PG_VERSION) [ "$R1" = dados ] ;; dbe_replica2:*/PG_VERSION) [ "$R2" = dados ] ;; *) false ;; esac; exit ;;
 esac
 case "$*" in
   *" psql "*) case "$*" in
@@ -291,7 +292,7 @@ case "$*" in
       *"max(id)"*) echo 102000 ;;
       *) echo t ;;
     esac ;;
-  *"test -s"*) case "$*" in *dbe_replica1*) [ "$R1" = dados ] ;; *) [ "$R2" = dados ] ;; esac; exit ;;
+  *"test -s"*) exit 1 ;;
 esac
 exit 0
 """
@@ -299,20 +300,23 @@ exit 0
 
 def conferir_atalho_da_etapa1():
     """Sem a teste_wal, a etapa 1 só passa se quem a apagou pode ter sido a seção 5.7: com as duas
-    réplicas clonadas. Criar o usuário replicador e vender não faz a etapa."""
+    réplicas clonadas, ligadas ou não (o roteiro manda desligá-las depois). Criar o usuário
+    replicador e vender não faz a etapa."""
     casos = [  # (o caso, replica1, replica2, estado dos containers das réplicas, passa?)
         ("só o usuário replicador e o make carga", "vazia", "vazia", "running", False),
         ("etapa 5 pela metade, só a replica1", "dados", "vazia", "running", False),
         ("etapa 5 feita, teste_wal apagada na 5.7", "dados", "dados", "running", True),
-        ("réplicas desligadas", "vazia", "vazia", "exited", False),
+        ("etapa 5 feita, réplicas desligadas", "dados", "dados", "exited", True),
+        ("réplicas vazias e desligadas", "vazia", "vazia", "exited", False),
+        ("réplicas sem container", "vazia", "vazia", "", False),
     ]
     for caso, r1, r2, estado, passa in casos:
         rc, saida, _ = rodar_em_copia(DOCKER_ETAPA1, ["bash", "scripts/conferir.sh", "1"],
                                       {"R1": r1, "R2": r2, "REPLICAS": estado})
         if (rc == 0) != passa:
             erros.append("make conferir e=1 (%s): deveria %s" % (caso, "passar" if passa else "reprovar"))
-        elif estado == "exited" and "make ligar n=replica1" not in saida:
-            erros.append("make conferir e=1 (%s): não diz para ligar a réplica" % caso)
+        elif passa and "make ligar" in saida:
+            erros.append("make conferir e=1 (%s): manda ligar uma réplica contra o roteiro" % caso)
 
 
 def main():
