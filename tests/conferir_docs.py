@@ -278,12 +278,50 @@ def conferir_promocao_do_s2():
             erros.append("make cenario c=s2 (%s): %s" % (caso, "deveria abrir" if promove else "não pode promover a replica1"))
 
 
+# docker falso da etapa 1: a teste_wal não existe, o usuário replicador existe e a loja vendeu
+DOCKER_ETAPA1 = r"""#!/bin/sh
+case "$1" in
+  info) exit 0 ;;
+  inspect) case "$*" in *replica*) echo "${REPLICAS:-running}" ;; *) echo running ;; esac; exit 0 ;;
+esac
+case "$*" in
+  *" psql "*) case "$*" in
+      *to_regclass*) echo t ;;
+      *"FROM teste_wal"*) exit 1 ;;
+      *"max(id)"*) echo 102000 ;;
+      *) echo t ;;
+    esac ;;
+  *"test -s"*) case "$*" in *dbe_replica1*) [ "$R1" = dados ] ;; *) [ "$R2" = dados ] ;; esac; exit ;;
+esac
+exit 0
+"""
+
+
+def conferir_atalho_da_etapa1():
+    """Sem a teste_wal, a etapa 1 só passa se quem a apagou pode ter sido a seção 5.7: com as duas
+    réplicas clonadas. Criar o usuário replicador e vender não faz a etapa."""
+    casos = [  # (o caso, replica1, replica2, estado dos containers das réplicas, passa?)
+        ("só o usuário replicador e o make carga", "vazia", "vazia", "running", False),
+        ("etapa 5 pela metade, só a replica1", "dados", "vazia", "running", False),
+        ("etapa 5 feita, teste_wal apagada na 5.7", "dados", "dados", "running", True),
+        ("réplicas desligadas", "vazia", "vazia", "exited", False),
+    ]
+    for caso, r1, r2, estado, passa in casos:
+        rc, saida, _ = rodar_em_copia(DOCKER_ETAPA1, ["bash", "scripts/conferir.sh", "1"],
+                                      {"R1": r1, "R2": r2, "REPLICAS": estado})
+        if (rc == 0) != passa:
+            erros.append("make conferir e=1 (%s): deveria %s" % (caso, "passar" if passa else "reprovar"))
+        elif estado == "exited" and "make ligar n=replica1" not in saida:
+            erros.append("make conferir e=1 (%s): não diz para ligar a réplica" % caso)
+
+
 def main():
     nl = conferir_links()
     conferir_chamados()
     conferir_sem_atalho_da_etapa5()
     conferir_atalho_do_s1_na_etapa4()
     conferir_promocao_do_s2()
+    conferir_atalho_da_etapa1()
     nm = conferir_make()
     conferir_trilha()
     ns = conferir_ultima_linha()
