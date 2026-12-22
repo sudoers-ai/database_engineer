@@ -38,7 +38,10 @@ SELECT 'denovo|' || count(*) FROM pg_inherits WHERE inhparent = 'chamados.evento
 INSERT INTO chamados.eventos (tipo, ocorrido_em)
 VALUES ('conferencia', date_trunc('month', current_date) + interval '6 months 3 days');
 SELECT chamados.manter_eventos((current_date + interval '5 months')::date);
-SELECT 'default|' || count(*) FROM $def;
+-- a função pode trocar a DEFAULT por outra: vale a que existe agora
+SELECT 'default|' || coalesce((SELECT (SELECT count(*) FROM chamados.eventos e WHERE e.tableoid = c.oid)::text
+  FROM pg_inherits i JOIN pg_class c ON c.oid = i.inhrelid
+ WHERE i.inhparent = 'chamados.eventos'::regclass AND pg_get_expr(c.relpartbound, c.oid) = 'DEFAULT'), 'sem DEFAULT');
 SELECT 'frente|' || count(*) FROM generate_series(5, 8) i
  WHERE EXISTS (SELECT 1 FROM pg_inherits h JOIN pg_class c ON c.oid = h.inhrelid
    WHERE h.inhparent = 'chamados.eventos'::regclass

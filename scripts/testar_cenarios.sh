@@ -7,7 +7,8 @@
 #
 # Com s=PASTA, cada PASTA/<c>.errada*.sh (uma solução errada ou pela metade) roda
 # antes da certa e precisa ser RECUSADA; depois de cada uma, o chamado é aberto
-# de novo (e roda PASTA/<c>.limpar.sh, se existir).
+# de novo (e roda PASTA/<c>.limpar.sh, se existir). Cada PASTA/<c>.certa*.sh (outra
+# solução certa, ou um caso difícil) tem de ser APROVADA.
 #
 # Precisa do cluster com a trilha feita (make testar-trilha deixa assim). As
 # soluções NÃO ficam neste repositório, que é público. O estado do aluno
@@ -51,6 +52,16 @@ for c in ${CHAMADOS:-j1 j2 j3 p1 p2 p3 s1 s2 s3}; do
         ( . "$e" ) >/dev/null 2>&1
         if saida=$(conferir "$c"); then fal "$c: a conferência aprovou a solução errada $n"
         else echo "  ✅ $c recusa $n (aprovado): $(echo "$saida" | ultima)"; fi
+        [ -f "$S/$c.limpar.sh" ] && ( . "$S/$c.limpar.sh" ) >/dev/null 2>&1
+        if ! saida=$(bash scripts/cenario.sh abrir "$c" 2>&1); then fal "$c: não reabriu depois de $n: $(echo "$saida" | ultima)"; break; fi
+      done
+      # outras soluções certas, ou a mesma num caso difícil: cada uma tem de passar
+      for e in "$S/$c".certa*.sh; do
+        [ -f "$e" ] || continue
+        n=$(basename "$e" .sh)
+        ( . "$e" ) >/dev/null 2>&1
+        if saida=$(conferir "$c"); then echo "  ✅ $c aceita $n (aprovado)"
+        else fal "$c: a conferência recusou a solução certa $n: $(echo "$saida" | ultima)"; fi
         [ -f "$S/$c.limpar.sh" ] && ( . "$S/$c.limpar.sh" ) >/dev/null 2>&1
         if ! saida=$(bash scripts/cenario.sh abrir "$c" 2>&1); then fal "$c: não reabriu depois de $n: $(echo "$saida" | ultima)"; break; fi
       done
