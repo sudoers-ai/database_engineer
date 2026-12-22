@@ -27,7 +27,7 @@ $(shell [ -f .env ] || cp .env.example .env 2>/dev/null)
 
 .PHONY: ajuda verificar subir status derruba limpar logs consertar diagnostico \
         psql bash bash-desligado sql reiniciar parar ligar zerar carga \
-        conferir gabarito gabarito-replicas instalar cenario dica cenarios \
+        conferir instalar cenario dica cenarios \
         testar-trilha testar-cenarios testar-docs testar-sem-solucao testar-com-solucao
 
 ajuda:  ## mostra esta ajuda
@@ -116,14 +116,6 @@ carga:       ## simula vendas (make carga t=30 r=100 n=primario; r=0 = sem limit
 # ------------------------------------------------------------- conferencia
 conferir:    ## fiz certo? uma etapa (make conferir e=5) ou um chamado (make conferir c=j1)
 	@if [ -n "$(c)" ]; then bash scripts/cenario.sh conferir "$(c)"; else bash scripts/conferir.sh $(e); fi
-
-gabarito:    ## o gabarito publico: so a etapa 5 tem (make gabarito e=5)
-	@if [ "$(e)" = 5 ]; then bash scripts/gabarito_replicas.sh; else \
-	  echo "So a etapa 5 tem atalho (make gabarito e=5, o mesmo que make gabarito-replicas)."; \
-	  echo "Nas outras, o roteiro da etapa e o passo a passo."; exit 1; fi
-
-gabarito-replicas: ## ATALHO: cria replica1 e replica2 (a etapa 5 pronta)
-	@bash scripts/gabarito_replicas.sh
 
 # ---------------------------------------------------------- chamados do dia a dia
 cenario:     ## abre um chamado do dia a dia (make cenario c=j1); c=0 desfaz o aberto

@@ -353,8 +353,8 @@ fim da aula, `make subir` no começo da próxima).
 
 > **Faltou numa aula?** As etapas 2, 3, 4 e 9 dependem só do `primario`.
 > As etapas 6, 7 e 8 usam o que a etapa 5 cria (as duas réplicas e o usuário
-> `replicador`): se você não a fez, `make gabarito-replicas` deixa a etapa
-> 5 pronta em segundos. O `make status` avisa quando for o caso.
+> `replicador`): se você não a fez, faça a [etapa 5](./etapas/05_replicacao_assincrona/README.md)
+> antes delas. O `make status` avisa quando for o caso.
 
 Toda etapa termina com o mesmo comando, `make conferir e=N` (o `N` é o número
 da etapa na tabela acima), e `make status` mostra a qualquer momento onde

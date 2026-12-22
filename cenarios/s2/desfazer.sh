@@ -2,7 +2,7 @@
 precisa_primario
 if tem_dado token; then
   if ! replica_ligada replica1 || [ "$(q replica1 "SHOW archive_mode")" != "$(q primario "SHOW archive_mode")" ]; then
-    refazer_replica replica1 || { echo "  Não consegui refazer a replica1: make gabarito-replicas"; exit 1; }
+    refazer_replica replica1 || { echo "  Não consegui refazer a replica1: veja docs/faq.md, Quebrei as réplicas, e repita make cenario c=0"; exit 1; }
   fi
   [ "$(container replica2)" = running ] || docker start dbe_replica2 >/dev/null
 fi

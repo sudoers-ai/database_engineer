@@ -27,8 +27,7 @@ Os três `.sh` rodam dentro do motor, `scripts/cenario.sh`, com as funções de
   depois de resolver desfaz o anterior sozinho.
 * **Só vale com o chamado aberto**, e no mesmo banco: `marca_criar` grava uma marca
   que a conferência compara. `make limpar` esquece o que estava aberto.
-* **Nenhum atalho resolve.** `make gabarito-replicas` se recusa com um chamado aberto
-  sem solução; reiniciar os nós não fecha chamado.
+* **Reiniciar os nós não fecha chamado.**
 * **O resto do cluster continua de pé:** os objetos ficam no schema `chamados`, e o
   `desfazer.sh` devolve os parâmetros como estavam.
 * **A última linha diz o que falta**, em português: é ela que a Jornada mostra.

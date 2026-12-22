@@ -82,7 +82,6 @@ recomeçar o `primario`, só recomeçando tudo: `make limpar && make subir`.
 | `make carga t=10 r=0` | o mesmo, sem limite de vendas por segundo (mede o máximo) |
 | `make carga n=replica1` | a carga num nó específico (depois de um failover, por exemplo) |
 | `make conferir e=5` | `bash scripts/conferir.sh 5` (as etapas vão de 0 a 9; as conferências estão em `scripts/etapas.sh`) |
-| `make gabarito-replicas` (ou `make gabarito e=5`) | `bash scripts/gabarito_replicas.sh` (faz a etapa 5 sozinho) |
 | `make cenario c=j1` | `bash scripts/cenario.sh abrir j1` (abre o chamado; `c=0` desfaz o aberto) |
 | `make dica c=j1` | `bash scripts/cenario.sh dica j1` |
 | `make conferir c=j1` | `bash scripts/cenario.sh conferir j1` |

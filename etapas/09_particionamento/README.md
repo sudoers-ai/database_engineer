@@ -23,8 +23,8 @@ gravando em `pedidos`, e o PostgreSQL manda cada linha para a partição
 certa. Nesta etapa você particiona `pedidos` por **mês**, com a loja aberta.
 
 > **Pré-requisito:** só o `primario` no ar. A seção 9.8 olha a `replica1`:
-> se você não tem as réplicas da etapa 5, pule essa seção (ou crie as duas
-> antes, com `make gabarito-replicas`).
+> se você não tem as réplicas da etapa 5, pule essa seção (ou faça antes a
+> [etapa 5](../05_replicacao_assincrona/README.md)).
 
 ---
 

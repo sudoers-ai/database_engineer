@@ -19,7 +19,8 @@ No fim, o cluster estará exatamente como começou, mas na **timeline 3**.
 
 > **Pré-requisito:** as duas réplicas da etapa 5 no ar e o cluster
 > **assíncrono** (o fim da etapa 6). Confira com `make status`. Se não tiver
-> as réplicas, `make gabarito-replicas` cria as duas.
+> as réplicas, faça antes a
+> [etapa 5](../05_replicacao_assincrona/README.md).
 
 ---
 

@@ -496,7 +496,7 @@ etapa_7() {
     # mandar ligar aqui, sem mais, atropelaria o roteiro
     marcar_fora primario
     falhou "o primario está desligado. No meio desta etapa isso faz parte do roteiro (seções 7.2 a 7.5): siga-o até o switchover (seção 7.7) e confira de novo. Fora dela: make ligar n=primario"
-  elif DICA="são as réplicas da etapa 5; faltou a ela? make gabarito-replicas" precisa_no_ar primario replica1 replica2; then
+  elif DICA="são as réplicas da etapa 5; faltou a ela? etapas/05_replicacao_assincrona/README.md" precisa_no_ar primario replica1 replica2; then
     tl=$(sql primario "SELECT ('x' || substr(pg_walfile_name(pg_current_wal_lsn()), 1, 8))::bit(32)::int" 2>/dev/null)
     if sql_v primario "SELECT NOT pg_is_in_recovery()" && [ "${tl:-0}" -ge 3 ]; then
       passou "primario é o primário, na timeline $tl"

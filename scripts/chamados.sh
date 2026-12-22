@@ -52,7 +52,7 @@ precisa_replicas() {
   local r
   precisa_primario
   for r in replica1 replica2; do
-    replica_ligada "$r" || recusa "Este chamado vem depois da etapa 5: as duas réplicas lendo do primario. Confira com: make conferir e=5   (atalho: make gabarito-replicas)"
+    replica_ligada "$r" || recusa "Este chamado vem depois da etapa 5: as duas réplicas lendo do primario. Confira com: make conferir e=5   (roteiro: etapas/05_replicacao_assincrona/README.md)"
   done
 }
 precisa_arquivamento() {

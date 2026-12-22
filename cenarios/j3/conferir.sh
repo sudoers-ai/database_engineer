@@ -3,7 +3,7 @@ parados=$(q primario "SELECT coalesce(string_agg(slot_name, ', '), '') FROM pg_r
 [ -z "$parados" ] && passou "nenhum slot parado segurando WAL" || falhou "ainda há slot sem ninguém lendo: $parados"
 for r in replica1 replica2; do
   ate 10 replica_ligada "$r" && passou "$r continua recebendo o WAL, com o slot dela" \
-    || falhou "$r não está mais recebendo o WAL pelo slot dela (seções 5.2 e 5.4; atalho: make cenario c=0 e make gabarito-replicas)"
+    || falhou "$r não está mais recebendo o WAL pelo slot dela (seções 5.2 e 5.4 da etapa 5; para clonar de novo: make cenario c=0 e docs/faq.md, Quebrei as réplicas)"
 done
 teto=$(q primario "SELECT setting::bigint FROM pg_settings WHERE name = 'max_slot_wal_keep_size'")
 if [ "${teto:--1}" -ge 256 ] 2>/dev/null; then passou "um slot esquecido agora retém no máximo ${teto} MB"

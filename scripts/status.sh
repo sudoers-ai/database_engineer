@@ -140,13 +140,13 @@ else
     done
     if [ "$vazias" -gt 0 ]; then
       echo -e "     ${A}As etapas 6 e 7 precisam das duas réplicas da etapa 5. Faltou àquela aula?${F}"
-      echo -e "     ${A}make gabarito-replicas cria as duas em segundos.${F}"
+      echo -e "     ${A}Faça antes a etapa 5: etapas/05_replicacao_assincrona/README.md${F}"
     fi
   fi
   # a etapa 8 usa o usuario replicador, criado na secao 5.1
   if [ "$proxima" = 8 ] && [ "$(sql primario "SELECT count(*) FROM pg_roles WHERE rolname = 'replicador'")" = 0 ]; then
     echo -e "     ${A}A etapa 8 usa o usuário replicador, criado na etapa 5 (seção 5.1). Faltou àquela aula?${F}"
-    echo -e "     ${A}make gabarito-replicas cria o usuário e as duas réplicas em segundos.${F}"
+    echo -e "     ${A}Crie-o pela seção 5.1: etapas/05_replicacao_assincrona/README.md${F}"
   fi
 fi
 echo

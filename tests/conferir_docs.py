@@ -171,9 +171,28 @@ def conferir_chamados():
         erros.append("liga.versao: falta a linha FAMILIA=AAAA.N")
 
 
+def conferir_sem_atalho_da_etapa5():
+    """A etapa 5 vale tokens e este repositório é público: nada aqui faz a etapa pelo aluno."""
+    if re.search(r"^gabarito[\w-]*:", ler("Makefile"), re.M):
+        erros.append("Makefile: tem alvo de gabarito (a solução fica fora do repositório público)")
+    for pasta, subpastas, arquivos in os.walk(RAIZ):
+        subpastas[:] = [s for s in subpastas if s not in (".git", ".cenarios", "chamados", "entregas", "tests")]
+        for a in arquivos:
+            caminho = os.path.relpath(os.path.join(pasta, a), RAIZ)
+            if a.endswith(".pyc") or a in (".env", ".git"):
+                continue
+            with open(os.path.join(pasta, a), encoding="utf-8", errors="replace") as fh:
+                texto = fh.read()
+            if "gabarito" in a.lower() or re.search(r"gabarito[-_]replicas|make gabarito", texto, re.I):
+                erros.append("%s: tem ou cita o atalho que faz a etapa 5" % caminho)
+            if a.endswith(".sh") and "CREATE ROLE replicador" in texto:
+                erros.append("%s: script que cria o usuário da etapa 5 pelo aluno" % caminho)
+
+
 def main():
     nl = conferir_links()
     conferir_chamados()
+    conferir_sem_atalho_da_etapa5()
     nm = conferir_make()
     conferir_trilha()
     ns = conferir_ultima_linha()
