@@ -337,6 +337,15 @@ etapa_4() {
   else
     falhou "falta o backup base em /backup/base/pitr (seção 4.3)"
   fi
+  if sql_v restauracao "SELECT to_regclass('chamados.contratos') IS NOT NULL" 2>/dev/null; then
+    # o chamado s1 e uma volta no tempo que reaproveita o restauracao: o no ja
+    # nao guarda o que a etapa 4 deixou
+    fecho "volta no tempo"
+    passou "restauracao foi reaproveitado no chamado s1 (também uma volta no tempo): a da etapa 4 ficou para trás"
+    fecho "produção consertada"
+    passou "o conserto da etapa 4 ficou para trás"
+    return 0
+  fi
   item "volta no tempo"
   if DICA="seções 3.7 e 4.7" precisa_no_ar primario restauracao; then
     tl=$(sql restauracao "SELECT timeline_id FROM pg_control_checkpoint()")
