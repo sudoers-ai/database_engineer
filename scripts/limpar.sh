@@ -56,6 +56,8 @@ fi
 if ! docker compose $PERFIS down -v; then
   echo; echo -e "  ${R}❌${F} o Docker não conseguiu apagar tudo: leia a mensagem acima e rode make limpar de novo."; echo; exit 1
 fi
+# o chamado aberto morreu com o cluster (o que já foi resolvido continua na lista)
+rm -f .cenarios/*.aberto .cenarios/*.pronto .cenarios/*.dados 2>/dev/null
 echo
 echo -e "  ${V}✅${F} ambiente apagado. Para recomeçar: make subir"
 echo

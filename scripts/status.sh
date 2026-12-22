@@ -72,6 +72,7 @@ done
 wait
 
 echo -e "${N}A TRILHA${F}   ${C}✅ feito   ⬜ falta${F}"
+echo -e "${C}Etapas que contam: 1 a 9 (a etapa 0, o ambiente, é a base e não conta)${F}"
 feitas=""; andamento=""; nao=""; fora_de=""; desligados=""
 for i in 1 2 3 4 5 6 7 8 9; do
   estado=nao; fora=""; marcas=""
@@ -148,4 +149,16 @@ else
     echo -e "     ${A}make gabarito-replicas cria o usuário e as duas réplicas em segundos.${F}"
   fi
 fi
+echo
+
+# ------------------------------------------------- extras e chamados do dia a dia
+echo -e "  ${C}Extra (não conta): os desafios de $DESAFIOS${F}"
+resolvidos=$(ls .cenarios/*.resolvido 2>/dev/null | wc -l | tr -d ' ')
+abertos=""
+for a in .cenarios/*.pronto; do
+  [ -f "$a" ] || continue
+  c=$(basename "$a" .pronto)
+  [ -f ".cenarios/$c.resolvido" ] || abertos="$abertos $c"
+done
+echo -e "  ${N}Chamados do dia a dia:${F} $resolvidos de 9 resolvidos${abertos:+ · aberto:$abertos}   ${C}(make cenarios)${F}"
 echo

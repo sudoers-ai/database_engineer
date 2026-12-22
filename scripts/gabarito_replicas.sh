@@ -15,6 +15,15 @@
 set -uo pipefail
 cd "$(dirname "$0")/.." && . scripts/comum.sh
 
+# com um chamado aberto e sem solução, o atalho apagaria o que ele pede
+for a in .cenarios/*.aberto; do
+  [ -f "$a" ] || continue
+  c=$(basename "$a" .aberto)
+  [ -f ".cenarios/$c.resolvido" ] && continue
+  erro "o chamado $c está aberto. Resolva, ou desfaça com make cenario c=0, antes de usar este atalho."
+  exit 1
+done
+
 echo
 echo -e "${N}Criando replica1 e replica2 (a etapa 5 pronta)${F}"
 echo
