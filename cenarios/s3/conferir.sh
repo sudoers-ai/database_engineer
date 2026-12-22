@@ -27,7 +27,9 @@ else
     && passou "os 13 meses do ar estão completos" || falhou "faltam eventos dos últimos 13 meses em chamados.eventos: arquivou demais"
   # o próximo caso: outra rodada no mesmo dia, e daqui a 5 meses
   todas=$(s3_todas)
+  # o limite de tempo é do servidor: um WHEN OTHERS da função não pega o cancelamento
   saida=$(q_sessao primario <<SQL
+SET statement_timeout = '30s';
 BEGIN;
 SELECT 'antes|' || count(*) FROM pg_inherits WHERE inhparent = 'chamados.eventos'::regclass;
 SELECT chamados.manter_eventos(current_date);
@@ -46,7 +48,10 @@ SELECT 'velhos|' || count(*) FROM chamados.eventos WHERE ocorrido_em < date_trun
 ROLLBACK;
 SQL
 )
-  if [ $? -ne 0 ]; then
+  rc=$?
+  if [ $rc -ne 0 ] && grep -q 'statement timeout' <<< "$saida"; then
+    falhou "a função não termina: passou de 30 s sem acabar (há um laço que não avança?)"
+  elif [ $rc -ne 0 ]; then
     falhou "a função dá erro ao rodar de novo ou daqui a 5 meses: $(echo "$saida" | grep -m1 -E 'ERROR' | sed 's/^.*ERROR: *//')"
   else
     v() { echo "$saida" | sed -n "s/^$1|//p"; }
