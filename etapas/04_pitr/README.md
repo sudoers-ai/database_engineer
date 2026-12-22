@@ -558,8 +558,9 @@ E duas opções que mudam o comportamento:
   em vez de logo depois dela.
 * **`recovery_target_action = 'pause'`**: chega ao ponto e **fica parado**,
   só leitura, para você conferir. Se estiver certo, `SELECT pg_wal_replay_resume()`
-  promove. Se não, você muda o alvo e tenta de novo, sem refazer a cópia.
-  Quando você não tem certeza da hora, é o modo mais seguro.
+  promove. Se parou cedo demais, mude para um alvo **posterior** e reinicie, sem refazer
+  a cópia; para um alvo **anterior**, restaure o backup de novo. Quando você não tem
+  certeza da hora, é o modo mais seguro.
 
 Repetir esta etapa com `recovery_target_time` é um dos
 [desafios](../../desafios/desafios.md).
