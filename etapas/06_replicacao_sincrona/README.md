@@ -16,7 +16,8 @@ replicação síncrona, descobre o que acontece quando as réplicas caem e mede
 quanto ela custa.
 
 > **Pré-requisito:** as duas réplicas da etapa 5 no ar. Confira com
-> `make status`. Se não as tiver, `make gabarito-replicas` cria as duas.
+> `make status`. Se não as tiver, faça antes a
+> [etapa 5](../05_replicacao_assincrona/README.md).
 
 ---
 

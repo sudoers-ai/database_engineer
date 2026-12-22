@@ -4,3 +4,7 @@ __pycache__/
 .venv/
 *.log
 .DS_Store
+# o estado dos chamados e as suas respostas
+.cenarios/
+chamados/
+.liga.lock

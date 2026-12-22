@@ -13,10 +13,13 @@ O que e conferido:
   3. todo `make conferir e=N` citado tem a sua etapa no scripts/etapas.sh;
   4. toda etapa da trilha (etapas/NN_*) esta no tests/seguir_trilha.py;
   5. o `make conferir e=N` termina com a linha do resultado (e ela que a
-     Jornada mostra ao aluno). Roda com um docker falso: nada sobe.
+     Jornada mostra ao aluno). Roda com um docker falso: nada sobe;
+  6. os 9 chamados estao completos, as imagens sao fixas e a familia esta em
+     liga.versao.
 """
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -147,8 +150,140 @@ def conferir_ultima_linha():
     return len(SAIDAS)
 
 
+def conferir_chamados():
+    """Os 9 chamados completos, os textos sem a palavra antiga e as imagens fixas."""
+    for c in ["%s%d" % (n, i) for n in "jps" for i in (1, 2, 3)]:
+        for a in ("chamado.md", "dica1.md", "dica2.md", "dica3.md", "abrir.sh", "desfazer.sh", "conferir.sh"):
+            if not os.path.isfile(os.path.join(RAIZ, "cenarios", c, a)):
+                erros.append("cenarios/%s: falta %s" % (c, a))
+        md = "cenarios/%s/chamado.md" % c
+        if os.path.isfile(os.path.join(RAIZ, md)):
+            texto = ler(md)
+            if not (texto.startswith("# ") and "**De:**" in texto and "**Está resolvido quando:**" in texto):
+                erros.append("%s: falta o título, o **De:** ou o **Está resolvido quando:**" % md)
+    for md in arquivos_md():
+        if re.search(r"\bmoed[a]s?\b", ler(md), re.I):
+            erros.append("%s: usa a palavra antiga (o nome é «tokens de conhecimento»)" % md)
+    for imagem in re.findall(r"^\s*image:\s*(\S+)", ler("docker-compose.yml"), re.M):
+        if not re.match(r"^postgres:1[78]$", imagem):
+            erros.append("docker-compose.yml: imagem fora do combinado (postgres:17 ou postgres:18): %s" % imagem)
+    versao = ler("liga.versao") if os.path.isfile(os.path.join(RAIZ, "liga.versao")) else ""
+    if not re.search(r"^FAMILIA=\d{4}\.\d+$", versao, re.M):
+        erros.append("liga.versao: falta a linha FAMILIA=AAAA.N")
+
+
+def conferir_sem_atalho_da_etapa5():
+    """A etapa 5 vale tokens e este repositório é público: nada aqui faz a etapa pelo aluno."""
+    if re.search(r"^gabarito[\w-]*:", ler("Makefile"), re.M):
+        erros.append("Makefile: tem alvo de gabarito (a solução fica fora do repositório público)")
+    for pasta, subpastas, arquivos in os.walk(RAIZ):
+        subpastas[:] = [s for s in subpastas if s not in (".git", ".cenarios", "chamados", "entregas", "tests")]
+        for a in arquivos:
+            caminho = os.path.relpath(os.path.join(pasta, a), RAIZ)
+            if a.endswith(".pyc") or a in (".env", ".git"):
+                continue
+            with open(os.path.join(pasta, a), encoding="utf-8", errors="replace") as fh:
+                texto = fh.read()
+            if "gabarito" in a.lower() or re.search(r"gabarito[-_]replicas|make gabarito", texto, re.I):
+                erros.append("%s: tem ou cita o atalho que faz a etapa 5" % caminho)
+            if a.endswith(".sh") and "CREATE ROLE replicador" in texto:
+                erros.append("%s: script que cria o usuário da etapa 5 pelo aluno" % caminho)
+
+
+# docker falso das conferências de regra: cluster no ar, consultas respondidas pelo texto
+DOCKER_ETAPA4 = r"""#!/bin/sh
+case "$1" in info) exit 0 ;; inspect) echo running; exit 0 ;; esac
+case "$*" in
+  *" psql "*) case "$*" in
+      *chamados.contratos*) echo t ;;
+      *timeline_id*) echo "$TIMELINE" ;;
+      *dbe_restauracao*) echo f ;;
+      *) echo t ;;
+    esac ;;
+esac
+exit 0
+"""
+
+
+def rodar_em_copia(docker_falso, comando, variaveis, preparar=()):
+    """Roda o comando numa cópia descartável do repositório, com um docker falso.
+    Devolve (código de saída, saída, o que o docker falso anotou em $ANOTACOES)."""
+    with tempfile.TemporaryDirectory() as tmp:
+        repo = os.path.join(tmp, "repo")
+        shutil.copytree(RAIZ, repo, ignore=shutil.ignore_patterns(".git", ".cenarios", "chamados", "entregas"))
+        with open(os.path.join(tmp, "docker"), "w") as fh:
+            fh.write(docker_falso)
+        os.chmod(os.path.join(tmp, "docker"), 0o755)
+        for caminho in preparar:
+            os.makedirs(os.path.dirname(os.path.join(repo, caminho)), exist_ok=True)
+            open(os.path.join(repo, caminho), "w").close()
+        anotacoes = os.path.join(tmp, "anotacoes")
+        env = dict(os.environ, PATH=tmp + os.pathsep + os.environ.get("PATH", ""), ANOTACOES=anotacoes, **variaveis)
+        proc = subprocess.run(comando, cwd=repo, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                              stderr=subprocess.STDOUT, text=True, timeout=120)
+        anotado = ""
+        if os.path.exists(anotacoes):
+            with open(anotacoes) as fh:
+                anotado = fh.read()
+        return proc.returncode, proc.stdout, anotado
+
+
+def conferir_atalho_do_s1_na_etapa4():
+    """Uma chamados.contratos no restauracao só vale pela etapa 4 se o s1 foi mesmo aberto ou resolvido,
+    e com o nó já numa timeline nova."""
+    casos = [  # (o caso, arquivos em .cenarios, timeline do restauracao, o atalho vale?)
+        ("tabela criada à mão, sem o s1", (), "2", False),
+        ("s1 resolvido", (".cenarios/s1.resolvido",), "2", True),
+        ("s1 aberto", (".cenarios/s1.aberto",), "3", True),
+        ("s1 aberto e desfeito", (".cenarios/s1.historico",), "2", True),
+        ("s1 aberto, restauracao sem recuperação", (".cenarios/s1.aberto",), "1", False),
+    ]
+    for caso, arquivos, timeline, vale in casos:
+        _, saida, _ = rodar_em_copia(DOCKER_ETAPA4, ["bash", "scripts/conferir.sh", "4"],
+                                     {"TIMELINE": timeline}, arquivos)
+        if ("reaproveitado no chamado s1" in saida) != vale:
+            erros.append("make conferir e=4 (%s): o atalho do s1 %s" % (caso, "deveria valer" if vale else "não pode valer"))
+    if '"$ESTADO/s1.historico"' not in ler("cenarios/s1/abrir.sh"):
+        erros.append("cenarios/s1/abrir.sh: não deixa o rastro de que o s1 foi aberto (s1.historico)")
+
+
+# docker falso do s2: tudo responde bem, menos o que o caso manda dar errado
+DOCKER_S2 = r"""#!/bin/sh
+case "$1" in info) exit 0 ;; inspect) echo running; exit 0 ;; esac
+case "$*" in
+  *" psql "*) case "$*" in
+      *"ALTER SYSTEM SET archive_mode"*) exit "$ALTER_SAI" ;;
+      *"SHOW archive_mode"*) echo "$ARQUIVAMENTO" ;;
+      *pg_promote*) echo promovida >> "$ANOTACOES" ;;
+      *"count(*) FROM pg_replication_slots"*) echo 1 ;;
+      *"SELECT pg_is_in_recovery()") echo f ;;
+      *) echo t ;;
+    esac ;;
+esac
+exit 0
+"""
+
+
+def conferir_promocao_do_s2():
+    """O s2 só promove a replica1 com o arquivamento dela desligado: senão ela grava no WAL da produção."""
+    casos = [  # (o caso, saída do ALTER SYSTEM, archive_mode depois do restart, promove?)
+        ("tudo certo", "0", "off", True),
+        ("o ALTER SYSTEM falha", "1", "off", False),
+        ("a replica1 volta arquivando", "0", "on", False),
+    ]
+    for caso, sai, arquivamento, promove in casos:
+        rc, _, anotado = rodar_em_copia(DOCKER_S2, ["bash", "scripts/cenario.sh", "abrir", "s2"],
+                                        {"ALTER_SAI": sai, "ARQUIVAMENTO": arquivamento})
+        if ("promovida" in anotado) != promove or (rc == 0) != promove:
+            erros.append("make cenario c=s2 (%s): %s" % (caso, "deveria abrir" if promove else "não pode promover a replica1"))
+
+
 def main():
     nl = conferir_links()
+    conferir_chamados()
+    conferir_sem_atalho_da_etapa5()
+    conferir_atalho_do_s1_na_etapa4()
+    conferir_promocao_do_s2()
     nm = conferir_make()
     conferir_trilha()
     ns = conferir_ultima_linha()

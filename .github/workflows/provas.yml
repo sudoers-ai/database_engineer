@@ -1,0 +1,25 @@
+# Provas públicas da disciplina, nos servidores do GitHub.
+# testar-sem-solucao: as etapas não passam sem nada feito, a trilha inteira é
+# seguida como está escrita, os chamados não passam sem solução e a
+# documentação está coerente. Nada aqui imprime solução.
+name: provas
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  provas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: instalar
+        run: make instalar
+      - name: testar sem solucao
+        run: make testar-sem-solucao

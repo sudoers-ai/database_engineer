@@ -21,6 +21,7 @@ Nos comandos abaixo, `n=` escolhe o nó: `primario` (o padrão), `replica1`,
 | `make` | Comando equivalente |
 |---|---|
 | `make verificar` | `bash scripts/verificar.sh` |
+| `make instalar` | `docker compose pull` (só baixa as imagens) |
 | `make subir` | `docker compose up -d` e espera o `primario` e o `logico` |
 | `make status` | `bash scripts/status.sh`: o retrato do cluster (consulta cada nó com `pg_is_in_recovery()`, `pg_stat_wal_receiver`...) e, abaixo dele, o resumo de cada etapa da trilha. Só o retrato: `bash scripts/status.sh retrato` |
 | `make derruba` | `docker compose down` |
@@ -81,7 +82,10 @@ recomeçar o `primario`, só recomeçando tudo: `make limpar && make subir`.
 | `make carga t=10 r=0` | o mesmo, sem limite de vendas por segundo (mede o máximo) |
 | `make carga n=replica1` | a carga num nó específico (depois de um failover, por exemplo) |
 | `make conferir e=5` | `bash scripts/conferir.sh 5` (as etapas vão de 0 a 9; as conferências estão em `scripts/etapas.sh`) |
-| `make gabarito-replicas` | `bash scripts/gabarito_replicas.sh` (faz a etapa 5 sozinho) |
+| `make cenario c=j1` | `bash scripts/cenario.sh abrir j1` (abre o chamado; `c=0` desfaz o aberto) |
+| `make dica c=j1` | `bash scripts/cenario.sh dica j1` |
+| `make conferir c=j1` | `bash scripts/cenario.sh conferir j1` |
+| `make cenarios` | `bash scripts/cenario.sh listar` |
 
 Parâmetros da carga: `t` = segundos, `r` = vendas por segundo (`0` = sem
 limite), `c` = clientes simultâneos, `n` = nó.

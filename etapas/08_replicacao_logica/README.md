@@ -33,7 +33,8 @@ replicação de duas formas diferentes, conserta, e ensaia a virada de versão.
 
 > **Pré-requisito:** o usuário `replicador`, criado na etapa 5 (seção 5.1):
 > a seção 8.2 dá a ele permissão de leitura. Se você não fez a etapa 5,
-> `make gabarito-replicas` cria o usuário (e as duas réplicas).
+> crie o usuário antes, pela
+> [seção 5.1](../05_replicacao_assincrona/README.md#51-o-primário-precisa-autorizar).
 
 ---
 

@@ -209,14 +209,28 @@ make logs n=replica1
 
 ### Quebrei as réplicas e quero recomeçar a etapa 6 ou 7
 
+Clone de novo, a partir do `primario`, cada réplica que quebrou. Para a
+`replica1`, esvazie o nó:
+
 ```bash
-make gabarito-replicas
+make zerar n=replica1
 ```
 
-Ele apaga as duas réplicas, recria os slots e clona as duas de novo a partir
-do `primario`. (Ele exige que o `primario` seja o primário. Se você parou no
-meio da etapa 7, com a `replica1` como primário, termine o switchover ou
-recomece tudo com `make limpar && make subir`.)
+Depois apague o slot antigo dela, se ele ainda existir. No psql do
+`primario` (`make psql n=primario`):
+
+```sql
+SELECT pg_drop_replication_slot(slot_name)
+FROM pg_replication_slots WHERE slot_name = 'replica1';
+```
+
+E refaça a [seção 5.2](../etapas/05_replicacao_assincrona/README.md#52-clonando-o-primário).
+Para a `replica2`, o mesmo, com o nome dela e a
+[seção 5.4](../etapas/05_replicacao_assincrona/README.md#54-a-segunda-réplica).
+
+Isso só vale com o `primario` sendo o primário. Se você parou no meio da
+etapa 7, com a `replica1` como primário, termine o switchover ou recomece
+tudo com `make limpar && make subir`.
 
 ### O `INSERT` pendurou e não volta
 
@@ -356,11 +370,10 @@ frente.
 
 ### Faltei à aula das réplicas. Preciso fazer a etapa 5 para seguir?
 
-Não. As etapas 6, 7 e 8 usam o que a etapa 5 cria (as duas réplicas e o
-usuário `replicador`), e `make gabarito-replicas` deixa tudo isso pronto em
-segundos: o usuário, as réplicas, a tabela de teste que a etapa 6 usa e a
-remoção da `teste_wal` (o que a seção 5.7 faz). Depois dele, o
-`make status` mostra a etapa 5 como feita e aponta para a 6.
+Para as etapas 6, 7 e 8, sim: elas usam o que a etapa 5 cria (as duas
+réplicas e o usuário `replicador`). Faça o
+[roteiro da etapa 5](../etapas/05_replicacao_assincrona/README.md) antes delas e
+confirme com `make conferir e=5`.
 
 As etapas 2, 3, 4 e 9 dependem só do `primario`. Na 9, sem réplicas, pule a
 seção 9.8: o `make conferir e=9` troca a linha das réplicas por um ⚠️.
@@ -372,7 +385,6 @@ seção 9.8: o `make conferir e=9` troca a linha das réplicas por um ⚠️.
 | Quero... | Comando |
 |---|---|
 | recomeçar um nó vazio (réplica ou restauração) | `make zerar n=<nó>` |
-| ter as réplicas da etapa 5 prontas | `make gabarito-replicas` |
 | recriar os containers sem perder dados | `make consertar` |
 | recomeçar **tudo**, do zero | `make limpar && make subir` |
 

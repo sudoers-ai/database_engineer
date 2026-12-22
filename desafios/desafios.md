@@ -19,8 +19,7 @@ comprova que deu certo) e **entregáveis** (o que você vai postar ou commitar).
 > repositório. Não é preciso alterar nenhum arquivo do projeto. Para rodar um
 > SQL seu: `make sql n=primario f=entregas/arquivo.sql`.
 >
-> **Quer recomeçar do zero?** `make limpar && make subir`. Para pular direto
-> para as etapas 6 ou 7: `make gabarito-replicas`.
+> **Quer recomeçar do zero?** `make limpar && make subir`.
 
 ---
 
@@ -31,7 +30,7 @@ passo.
 
 ### Tarefas
 
-1. Concluir as etapas 1 a 9 **sem usar o `make gabarito-replicas`**.
+1. Concluir as etapas 1 a 9.
 2. Rodar `make conferir e=N` para as etapas 2 a 9 e guardar a saída.
 3. Refazer o **diagnóstico da etapa 1** com o cluster que você montou: para
    cada cenário (queda de energia, tabela apagada, disco perdido, servidor
