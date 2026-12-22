@@ -161,7 +161,7 @@ def conferir_chamados():
             if not (texto.startswith("# ") and "**De:**" in texto and "**Está resolvido quando:**" in texto):
                 erros.append("%s: falta o título, o **De:** ou o **Está resolvido quando:**" % md)
     for md in arquivos_md():
-        if "moeda" in ler(md).lower():
+        if re.search(r"\bmoed[a]s?\b", ler(md), re.I):
             erros.append("%s: usa a palavra antiga (o nome é «tokens de conhecimento»)" % md)
     for imagem in re.findall(r"^\s*image:\s*(\S+)", ler("docker-compose.yml"), re.M):
         if not re.match(r"^postgres:1[78]$", imagem):
